@@ -2465,54 +2465,165 @@ body[data-paper="amber-dark"] .modal-box .note-badge { background:#2A241D !impor
 
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js");});}</script>
 
-<!-- TOOLBAR_DICT_FIX -->
+
+
+<!-- TOOLBAR_V2 -->
 <style>
-#verse-toolbar, .floating-bar {
-  z-index: 20000 !important;
+#verse-toolbar-v2 {
   position: fixed !important;
-  bottom: 18px !important;
+  bottom: 16px !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
+  background: var(--card) !important;
+  color: var(--text) !important;
+  border: 1.5px solid var(--accent) !important;
+  border-radius: 14px !important;
+  padding: 10px 12px !important;
+  display: none;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 95vw !important;
+  width: max-content !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+  z-index: 30000 !important;
 }
+#verse-toolbar { display: none !important; }
 </style>
 <script>
 (function() {
-  var tb = document.getElementById("verse-toolbar");
-  if (tb && tb.parentNode !== document.body) {
-    document.body.appendChild(tb);
+  var antigo = document.getElementById("verse-toolbar-v2");
+  if (antigo && antigo.parentNode) antigo.parentNode.removeChild(antigo);
+
+  var bar = document.createElement("div");
+  bar.id = "verse-toolbar-v2";
+
+  var verseBox = document.createElement("div");
+  verseBox.style.cssText = "display:none; gap:6px; align-items:center; flex-wrap:wrap;";
+
+  var cores = [
+    ["hl-yellow", "#FDE047"],
+    ["hl-green", "#6EE7B7"],
+    ["hl-blue", "#93C5FD"],
+    ["hl-pink", "#F9A8D4"]
+  ];
+  cores.forEach(function(par) {
+    var dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "color-dot";
+    dot.style.background = par[1];
+    dot.onclick = function() {
+      if (typeof applyHighlight === "function") applyHighlight(par[0]);
+      fecharBarra();
+    };
+    verseBox.appendChild(dot);
+  });
+
+  function mkBtn(txt, fn, bg) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "icon-btn";
+    b.textContent = txt;
+    if (bg) {
+      b.style.background = bg;
+      b.style.color = "#fff";
+    }
+    b.onclick = fn;
+    return b;
   }
 
-  window.closeToolbar = function() {
-    var bar = document.getElementById("verse-toolbar");
-    if (bar) bar.style.display = "none";
+  verseBox.appendChild(mkBtn("Limpar", function() {
+    if (typeof applyHighlight === "function") applyHighlight("");
+    fecharBarra();
+  }));
+  verseBox.appendChild(mkBtn("Estudo", function() {
+    if (typeof addVerseNote === "function") addVerseNote();
+    fecharBarra();
+  }));
+  verseBox.appendChild(mkBtn("Notinha", function() {
+    if (typeof sendSelectionToSticky === "function") sendSelectionToSticky();
+    fecharBarra();
+  }));
+  verseBox.appendChild(mkBtn("WA", function() {
+    if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("wa", state.selectedVerseText);
+  }, "#16A34A"));
+  verseBox.appendChild(mkBtn("TG", function() {
+    if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("tg", state.selectedVerseText);
+  }, "#0284C7"));
+  verseBox.appendChild(mkBtn("SMS", function() {
+    if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("sms", state.selectedVerseText);
+  }, "#475569"));
+  verseBox.appendChild(mkBtn("X", fecharBarra));
+
+  var rowJump = document.createElement("div");
+  rowJump.style.cssText = "width:100%; display:flex; gap:5px; flex-wrap:wrap; margin-top:4px; padding-top:4px; border-top:1px solid var(--border);";
+  [
+    ["Biblia", "bible"],
+    ["Adulto", "adult"],
+    ["Jovem", "youth"],
+    ["Kids", "kids"]
+  ].forEach(function(item) {
+    rowJump.appendChild(mkBtn(item[0], function() {
+      if (typeof jumpFromSelection === "function") jumpFromSelection(item[1]);
+      fecharBarra();
+    }));
+  });
+  verseBox.appendChild(rowJump);
+
+  var wordBox = document.createElement("div");
+  wordBox.style.cssText = "display:none; gap:6px; align-items:center; flex-wrap:wrap;";
+
+  var wordLabel = document.createElement("strong");
+  wordLabel.style.cssText = "color:var(--accent); font-size:13px;";
+  wordBox.appendChild(wordLabel);
+
+  cores.forEach(function(par) {
+    var dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "color-dot";
+    dot.style.background = par[1];
+    dot.onclick = function() {
+      if (typeof applyWordHighlight === "function") applyWordHighlight(par[0]);
+      fecharBarra();
+    };
+    wordBox.appendChild(dot);
+  });
+
+  wordBox.appendChild(mkBtn("Limpar", function() {
+    if (typeof applyWordHighlight === "function") applyWordHighlight("");
+    fecharBarra();
+  }));
+  wordBox.appendChild(mkBtn("Dicionario", function() {
+    buscarPalavra();
+  }, "#4F46E5"));
+  wordBox.appendChild(mkBtn("X", fecharBarra));
+
+  bar.appendChild(verseBox);
+  bar.appendChild(wordBox);
+  document.body.appendChild(bar);
+
+  function fecharBarra() {
+    bar.style.display = "none";
     document.querySelectorAll(".verse-item.selected").forEach(function(x) {
       x.classList.remove("selected");
     });
     document.querySelectorAll(".v-word.word-selected").forEach(function(x) {
       x.classList.remove("word-selected");
     });
-    if (typeof state !== "undefined") {
-      state.selectedVerseKey = null;
-      state.selectedWord = "";
-      state.selectedWordKey = "";
-    }
-  };
+  }
+  window.closeToolbar = fecharBarra;
 
-  window.lookupAndSaveWord = async function() {
+  async function buscarPalavra() {
     var w = (typeof state !== "undefined" && state.selectedWord) ? state.selectedWord.trim() : "";
     var lang = (typeof state !== "undefined" && state.selectedWordLang) ? state.selectedWordLang : "pt";
-    if (!w) {
-      if (typeof showToast === "function") showToast("Toque em uma palavra primeiro.");
-      return;
-    }
+    if (!w) return;
 
     var meaning = "";
-    var wordLow = encodeURIComponent(w.toLowerCase());
+    var enc = encodeURIComponent(w.toLowerCase());
     var proto = "https:" + "//";
-
     try {
       if (lang === "en") {
-        var rEn = await fetch(proto + "api.dictionaryapi" + ".dev/api/v2/entries/en/" + wordLow);
+        var rEn = await fetch(proto + "api.dictionaryapi" + ".dev/api/v2/entries/en/" + enc);
         if (rEn.ok) {
           var dEn = await rEn.json();
           if (Array.isArray(dEn) && dEn[0] && dEn[0].meanings && dEn[0].meanings[0] && dEn[0].meanings[0].definitions && dEn[0].meanings[0].definitions[0]) {
@@ -2520,41 +2631,65 @@ body[data-paper="amber-dark"] .modal-box .note-badge { background:#2A241D !impor
           }
         }
       } else {
-        var rPt = await fetch(proto + "api.dicionario-aberto" + ".net/word/" + wordLow);
+        var rPt = await fetch(proto + "api.dicionario-aberto" + ".net/word/" + enc);
         if (rPt.ok) {
           var dPt = await rPt.json();
           if (Array.isArray(dPt) && dPt[0] && dPt[0].xml) {
             var doc = new DOMParser().parseFromString(dPt[0].xml, "text/xml");
-            var defs = Array.from(doc.querySelectorAll("def")).map(function(n) {
+            meaning = Array.from(doc.querySelectorAll("def")).map(function(n) {
               return (n.textContent || "").replace(/\s+/g, " ").trim();
-            }).filter(Boolean);
-            meaning = defs.join(" | ").slice(0, 360);
+            }).filter(Boolean).join(" | ").slice(0, 360);
           }
         }
       }
     } catch (e) {}
 
-    var finalMeaning = "";
-    if (meaning) {
-      var edit = prompt(w.toUpperCase() + " (" + lang.toUpperCase() + ") - edite ou confirme para salvar:", meaning);
-      finalMeaning = edit !== null ? edit.trim() : "";
-    } else {
-      var manual = prompt("Sem resposta automatica para \"" + w + "\" (" + lang.toUpperCase() + "). Digite o significado para salvar:", "");
-      finalMeaning = manual !== null ? manual.trim() : "";
-    }
-
-    if (finalMeaning && typeof state !== "undefined") {
+    var finalTxt = prompt(
+      w.toUpperCase() + " (" + lang.toUpperCase() + ")" + (meaning ? " — confirme ou edite:" : " — digite o significado para salvar:"),
+      meaning
+    );
+    if (finalTxt && finalTxt.trim() && typeof state !== "undefined") {
       state.savedDict = (state.savedDict || []).filter(function(x) {
         return !(x.word.toLowerCase() === w.toLowerCase() && x.lang === lang);
       });
-      state.savedDict.unshift({ word: w, lang: lang, meaning: finalMeaning });
+      state.savedDict.unshift({ word: w, lang: lang, meaning: finalTxt.trim() });
       if (typeof saveS === "function") saveS("dict", state.savedDict);
       if (typeof renderSavedDict === "function") renderSavedDict();
       if (typeof showToast === "function") showToast("Salvo no Dicionario!");
     }
-    window.closeToolbar();
-  };
+    fecharBarra();
+  }
+  window.lookupAndSaveWord = buscarPalavra;
+
+  document.addEventListener("click", function(e) {
+    if (e.target && e.target.closest && e.target.closest("#verse-toolbar-v2")) return;
+
+    var numEl = e.target && e.target.closest ? e.target.closest(".verse-num") : null;
+    if (numEl) {
+      setTimeout(function() {
+        verseBox.style.display = "flex";
+        wordBox.style.display = "none";
+        bar.style.display = "flex";
+      }, 0);
+      return;
+    }
+
+    var wordEl = e.target && e.target.closest ? e.target.closest(".v-word") : null;
+    if (wordEl) {
+      setTimeout(function() {
+        var limpo = (wordEl.textContent || "").replace(/[.,;:!?()"“”'—]/g, "").trim();
+        if (typeof state !== "undefined" && limpo) state.selectedWord = limpo;
+        wordLabel.textContent = "\"" + (limpo || (typeof state !== "undefined" ? state.selectedWord : "")) + "\"";
+        verseBox.style.display = "none";
+        wordBox.style.display = "flex";
+        bar.style.display = "flex";
+      }, 0);
+      return;
+    }
+
+    fecharBarra();
+  }, false);
 })();
 </script>
-<!-- /TOOLBAR_DICT_FIX -->
+<!-- /TOOLBAR_V2 -->
 </body></html>
