@@ -1,4 +1,4 @@
-const APP_CACHE = "biblia-3em1-app-v33";
+const APP_CACHE = "biblia-3em1-app-v34";
 const API_CACHE = "biblia-3em1-api-v1";
 const CORE_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
@@ -38,14 +38,14 @@ self.addEventListener("fetch", event => {
     return;
   }
   event.respondWith(
-    caches.match(event.request).then(cached =>
-      cached || fetch(event.request).then(res => {
+    fetch(event.request)
+      .then(res => {
         if (res && res.ok) {
           const clone = res.clone();
           caches.open(APP_CACHE).then(cache => cache.put(event.request, clone));
         }
         return res;
-      }).catch(() => caches.match("./index.html"))
-    )
+      })
+      .catch(() => caches.match(event.request).then(c => c || caches.match("./index.html")))
   );
 });

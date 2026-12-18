@@ -2471,231 +2471,7 @@ body[data-paper="amber-dark"] .modal-box .note-badge { background:#2A241D !impor
 
 
 
-<!-- TOOLBAR_V2 -->
-<style>
-#verse-toolbar-v2 {
-  position: fixed !important;
-  bottom: 16px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  background: var(--card) !important;
-  color: var(--text) !important;
-  border: 1.5px solid var(--accent) !important;
-  border-radius: 14px !important;
-  padding: 10px 12px !important;
-  display: none;
-  gap: 6px;
-  align-items: center;
-  flex-wrap: wrap;
-  max-width: 95vw !important;
-  width: max-content !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
-  z-index: 30000 !important;
-}
-#verse-toolbar { display: none !important; }
-</style>
-<script>
-(function() {
-  var antigo = document.getElementById("verse-toolbar-v2");
-  if (antigo && antigo.parentNode) antigo.parentNode.removeChild(antigo);
 
-  var bar = document.createElement("div");
-  bar.id = "verse-toolbar-v2";
-
-  var verseBox = document.createElement("div");
-  verseBox.style.cssText = "display:none; gap:6px; align-items:center; flex-wrap:wrap;";
-
-  var cores = [
-    ["hl-yellow", "#FDE047"],
-    ["hl-green", "#6EE7B7"],
-    ["hl-blue", "#93C5FD"],
-    ["hl-pink", "#F9A8D4"]
-  ];
-  cores.forEach(function(par) {
-    var dot = document.createElement("button");
-    dot.type = "button";
-    dot.className = "color-dot";
-    dot.style.background = par[1];
-    dot.onclick = function() {
-      if (typeof applyHighlight === "function") applyHighlight(par[0]);
-      fecharBarra();
-    };
-    verseBox.appendChild(dot);
-  });
-
-  function mkBtn(txt, fn, bg) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "icon-btn";
-    b.textContent = txt;
-    if (bg) {
-      b.style.background = bg;
-      b.style.color = "#fff";
-    }
-    b.onclick = fn;
-    return b;
-  }
-
-  verseBox.appendChild(mkBtn("Limpar", function() {
-    if (typeof applyHighlight === "function") applyHighlight("");
-    fecharBarra();
-  }));
-  verseBox.appendChild(mkBtn("Estudo", function() {
-    if (typeof addVerseNote === "function") addVerseNote();
-    fecharBarra();
-  }));
-  verseBox.appendChild(mkBtn("Notinha", function() {
-    if (typeof sendSelectionToSticky === "function") sendSelectionToSticky();
-    fecharBarra();
-  }));
-  verseBox.appendChild(mkBtn("WA", function() {
-    if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("wa", state.selectedVerseText);
-  }, "#16A34A"));
-  verseBox.appendChild(mkBtn("TG", function() {
-    if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("tg", state.selectedVerseText);
-  }, "#0284C7"));
-  verseBox.appendChild(mkBtn("SMS", function() {
-    if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("sms", state.selectedVerseText);
-  }, "#475569"));
-  verseBox.appendChild(mkBtn("X", fecharBarra));
-
-  var rowJump = document.createElement("div");
-  rowJump.style.cssText = "width:100%; display:flex; gap:5px; flex-wrap:wrap; margin-top:4px; padding-top:4px; border-top:1px solid var(--border);";
-  [
-    ["Biblia", "bible"],
-    ["Adulto", "adult"],
-    ["Jovem", "youth"],
-    ["Kids", "kids"]
-  ].forEach(function(item) {
-    rowJump.appendChild(mkBtn(item[0], function() {
-      if (typeof jumpFromSelection === "function") jumpFromSelection(item[1]);
-      fecharBarra();
-    }));
-  });
-  verseBox.appendChild(rowJump);
-
-  var wordBox = document.createElement("div");
-  wordBox.style.cssText = "display:none; gap:6px; align-items:center; flex-wrap:wrap;";
-
-  var wordLabel = document.createElement("strong");
-  wordLabel.style.cssText = "color:var(--accent); font-size:13px;";
-  wordBox.appendChild(wordLabel);
-
-  cores.forEach(function(par) {
-    var dot = document.createElement("button");
-    dot.type = "button";
-    dot.className = "color-dot";
-    dot.style.background = par[1];
-    dot.onclick = function() {
-      if (typeof applyWordHighlight === "function") applyWordHighlight(par[0]);
-      fecharBarra();
-    };
-    wordBox.appendChild(dot);
-  });
-
-  wordBox.appendChild(mkBtn("Limpar", function() {
-    if (typeof applyWordHighlight === "function") applyWordHighlight("");
-    fecharBarra();
-  }));
-  wordBox.appendChild(mkBtn("Dicionario", function() {
-    buscarPalavra();
-  }, "#4F46E5"));
-  wordBox.appendChild(mkBtn("X", fecharBarra));
-
-  bar.appendChild(verseBox);
-  bar.appendChild(wordBox);
-  document.body.appendChild(bar);
-
-  function fecharBarra() {
-    bar.style.display = "none";
-    document.querySelectorAll(".verse-item.selected").forEach(function(x) {
-      x.classList.remove("selected");
-    });
-    document.querySelectorAll(".v-word.word-selected").forEach(function(x) {
-      x.classList.remove("word-selected");
-    });
-  }
-  window.closeToolbar = fecharBarra;
-
-  async function buscarPalavra() {
-    var w = (typeof state !== "undefined" && state.selectedWord) ? state.selectedWord.trim() : "";
-    var lang = (typeof state !== "undefined" && state.selectedWordLang) ? state.selectedWordLang : "pt";
-    if (!w) return;
-
-    var meaning = "";
-    var enc = encodeURIComponent(w.toLowerCase());
-    var proto = "https:" + "//";
-    try {
-      if (lang === "en") {
-        var rEn = await fetch(proto + "api.dictionaryapi" + ".dev/api/v2/entries/en/" + enc);
-        if (rEn.ok) {
-          var dEn = await rEn.json();
-          if (Array.isArray(dEn) && dEn[0] && dEn[0].meanings && dEn[0].meanings[0] && dEn[0].meanings[0].definitions && dEn[0].meanings[0].definitions[0]) {
-            meaning = dEn[0].meanings[0].definitions[0].definition;
-          }
-        }
-      } else {
-        var rPt = await fetch(proto + "api.dicionario-aberto" + ".net/word/" + enc);
-        if (rPt.ok) {
-          var dPt = await rPt.json();
-          if (Array.isArray(dPt) && dPt[0] && dPt[0].xml) {
-            var doc = new DOMParser().parseFromString(dPt[0].xml, "text/xml");
-            meaning = Array.from(doc.querySelectorAll("def")).map(function(n) {
-              return (n.textContent || "").replace(/\s+/g, " ").trim();
-            }).filter(Boolean).join(" | ").slice(0, 360);
-          }
-        }
-      }
-    } catch (e) {}
-
-    var finalTxt = prompt(
-      w.toUpperCase() + " (" + lang.toUpperCase() + ")" + (meaning ? " — confirme ou edite:" : " — digite o significado para salvar:"),
-      meaning
-    );
-    if (finalTxt && finalTxt.trim() && typeof state !== "undefined") {
-      state.savedDict = (state.savedDict || []).filter(function(x) {
-        return !(x.word.toLowerCase() === w.toLowerCase() && x.lang === lang);
-      });
-      state.savedDict.unshift({ word: w, lang: lang, meaning: finalTxt.trim() });
-      if (typeof saveS === "function") saveS("dict", state.savedDict);
-      if (typeof renderSavedDict === "function") renderSavedDict();
-      if (typeof showToast === "function") showToast("Salvo no Dicionario!");
-    }
-    fecharBarra();
-  }
-  window.lookupAndSaveWord = buscarPalavra;
-
-  document.addEventListener("click", function(e) {
-    if (e.target && e.target.closest && e.target.closest("#verse-toolbar-v2")) return;
-
-    var numEl = e.target && e.target.closest ? e.target.closest(".verse-num") : null;
-    if (numEl) {
-      setTimeout(function() {
-        verseBox.style.display = "flex";
-        wordBox.style.display = "none";
-        bar.style.display = "flex";
-      }, 0);
-      return;
-    }
-
-    var wordEl = e.target && e.target.closest ? e.target.closest(".v-word") : null;
-    if (wordEl) {
-      setTimeout(function() {
-        var limpo = (wordEl.textContent || "").replace(/[.,;:!?()"“”'—]/g, "").trim();
-        if (typeof state !== "undefined" && limpo) state.selectedWord = limpo;
-        wordLabel.textContent = "\"" + (limpo || (typeof state !== "undefined" ? state.selectedWord : "")) + "\"";
-        verseBox.style.display = "none";
-        wordBox.style.display = "flex";
-        bar.style.display = "flex";
-      }, 0);
-      return;
-    }
-
-    fecharBarra();
-  }, false);
-})();
-</script>
-<!-- /TOOLBAR_V2 -->
 
 <!-- MYBIBLE_FEATURES -->
 <style>
@@ -3123,4 +2899,249 @@ body.opt-hide-en .verse-en { display: none !important; }
 })();
 </script>
 <!-- /STUDY_CATS -->
+
+<!-- TOOLBAR_DEFINITIVA -->
+<style>
+#verse-toolbar, #verse-toolbar-v2 { display: none !important; }
+#float-bar-final {
+  position: fixed !important;
+  bottom: 16px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  background: var(--card) !important;
+  color: var(--text) !important;
+  border: 2px solid var(--accent) !important;
+  border-radius: 14px !important;
+  padding: 10px 12px !important;
+  display: none;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 95vw !important;
+  width: max-content !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
+  z-index: 50000 !important;
+}
+</style>
+<script>
+(function() {
+  var old = document.getElementById("float-bar-final");
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+
+  var bar = document.createElement("div");
+  bar.id = "float-bar-final";
+  var verseRow = document.createElement("div");
+  verseRow.style.cssText = "display:none; gap:6px; align-items:center; flex-wrap:wrap;";
+  var wordRow = document.createElement("div");
+  wordRow.style.cssText = "display:none; gap:6px; align-items:center; flex-wrap:wrap;";
+  var wordTitle = document.createElement("strong");
+  wordTitle.style.cssText = "color:var(--accent); font-size:13px;";
+  wordRow.appendChild(wordTitle);
+
+  var cores = [
+    ["hl-yellow", "#FDE047"],
+    ["hl-green", "#6EE7B7"],
+    ["hl-blue", "#93C5FD"],
+    ["hl-pink", "#F9A8D4"]
+  ];
+
+  function fechar() {
+    bar.style.display = "none";
+    document.querySelectorAll(".verse-item.selected").forEach(function(el) {
+      el.classList.remove("selected");
+    });
+    document.querySelectorAll(".v-word.word-selected").forEach(function(el) {
+      el.classList.remove("word-selected");
+    });
+  }
+  window.closeToolbar = fechar;
+
+  function mkBtn(txt, fn, bg) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "icon-btn";
+    b.textContent = txt;
+    if (bg) {
+      b.style.background = bg;
+      b.style.color = "#fff";
+    }
+    b.addEventListener("click", function(ev) {
+      ev.stopPropagation();
+      fn();
+    });
+    return b;
+  }
+
+  cores.forEach(function(par) {
+    var d = document.createElement("button");
+    d.type = "button";
+    d.className = "color-dot";
+    d.style.background = par[1];
+    d.addEventListener("click", function(ev) {
+      ev.stopPropagation();
+      if (typeof applyHighlight === "function") applyHighlight(par[0]);
+      fechar();
+    });
+    verseRow.appendChild(d);
+  });
+
+  verseRow.appendChild(mkBtn("Limpar", function() {
+    if (typeof applyHighlight === "function") applyHighlight("");
+    fechar();
+  }));
+  verseRow.appendChild(mkBtn("Estudo", function() {
+    if (typeof addVerseNote === "function") addVerseNote();
+    fechar();
+  }));
+  verseRow.appendChild(mkBtn("Notinha", function() {
+    if (typeof sendSelectionToSticky === "function") sendSelectionToSticky();
+    fechar();
+  }));
+
+
+  verseRow.appendChild(mkBtn("Etiqueta", function() {
+    var k = (typeof state !== "undefined") ? state.selectedVerseKey : "";
+    if (!k) return;
+    var map = {};
+    try { map = JSON.parse(localStorage.getItem("u6_study_cats") || "{}"); } catch (e) {}
+    var val = prompt("Etiqueta para este trecho (vazio remove):", map[k] || "");
+    if (val === null) return;
+    if (val.trim()) map[k] = val.trim();
+    else delete map[k];
+    localStorage.setItem("u6_study_cats", JSON.stringify(map));
+    if (typeof renderStudiesTab === "function") renderStudiesTab();
+    if (typeof showToast === "function") showToast(val.trim() ? "Etiqueta: " + val.trim() : "Etiqueta removida");
+    fechar();
+  }));
+  verseRow.appendChild(mkBtn("WA", function() {
+    if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("wa", state.selectedVerseText);
+  }, "#16A34A"));
+  verseRow.appendChild(mkBtn("TG", function() {
+    if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("tg", state.selectedVerseText);
+  }, "#0284C7"));
+  verseRow.appendChild(mkBtn("SMS", function() {
+    if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("sms", state.selectedVerseText);
+  }, "#475569"));
+  verseRow.appendChild(mkBtn("X", fechar));
+
+  var jumpRow = document.createElement("div");
+  jumpRow.style.cssText = "width:100%; display:flex; gap:5px; flex-wrap:wrap; margin-top:4px; padding-top:4px; border-top:1px solid var(--border);";
+  [
+    ["Biblia", "bible"],
+    ["Adulto", "adult"],
+    ["Jovem", "youth"],
+    ["Kids", "kids"]
+  ].forEach(function(par) {
+    jumpRow.appendChild(mkBtn(par[0], function() {
+      if (typeof jumpFromSelection === "function") jumpFromSelection(par[1]);
+      fechar();
+    }));
+  });
+  verseRow.appendChild(jumpRow);
+
+  cores.forEach(function(par) {
+    var d = document.createElement("button");
+    d.type = "button";
+    d.className = "color-dot";
+    d.style.background = par[1];
+    d.addEventListener("click", function(ev) {
+      ev.stopPropagation();
+      if (typeof applyWordHighlight === "function") applyWordHighlight(par[0]);
+      fechar();
+    });
+    wordRow.appendChild(d);
+  });
+
+  async function abrirDicionario() {
+    var w = (typeof state !== "undefined" && state.selectedWord) ? state.selectedWord.trim() : "";
+    var lang = (typeof state !== "undefined" && state.selectedWordLang) ? state.selectedWordLang : "pt";
+    if (!w) return;
+    var meaning = "";
+    var enc = encodeURIComponent(w.toLowerCase());
+    var proto = "https:" + "//";
+    try {
+      if (lang === "en") {
+        var rEn = await fetch(proto + "api.dictionaryapi" + ".dev/api/v2/entries/en/" + enc);
+        if (rEn.ok) {
+          var dEn = await rEn.json();
+          if (Array.isArray(dEn) && dEn[0] && dEn[0].meanings && dEn[0].meanings[0] && dEn[0].meanings[0].definitions && dEn[0].meanings[0].definitions[0]) {
+            meaning = dEn[0].meanings[0].definitions[0].definition;
+          }
+        }
+      } else {
+        var rPt = await fetch(proto + "api.dicionario-aberto" + ".net/word/" + enc);
+        if (rPt.ok) {
+          var dPt = await rPt.json();
+          if (Array.isArray(dPt) && dPt[0] && dPt[0].xml) {
+            var doc = new DOMParser().parseFromString(dPt[0].xml, "text/xml");
+            meaning = Array.from(doc.querySelectorAll("def")).map(function(n) {
+              return (n.textContent || "").replace(/\s+/g, " ").trim();
+            }).filter(Boolean).join(" | ").slice(0, 360);
+          }
+        }
+      }
+    } catch (e) {}
+    var finalTxt = prompt(
+      w.toUpperCase() + " (" + lang.toUpperCase() + ")" + (meaning ? " - confirme ou edite:" : " - digite o significado:"),
+      meaning
+    );
+    if (finalTxt && finalTxt.trim() && typeof state !== "undefined") {
+      state.savedDict = (state.savedDict || []).filter(function(x) {
+        return !(x.word.toLowerCase() === w.toLowerCase() && x.lang === lang);
+      });
+      state.savedDict.unshift({ word: w, lang: lang, meaning: finalTxt.trim() });
+      if (typeof saveS === "function") saveS("dict", state.savedDict);
+      if (typeof renderSavedDict === "function") renderSavedDict();
+      if (typeof showToast === "function") showToast("Salvo no Dicionario!");
+    }
+    fechar();
+  }
+  window.lookupAndSaveWord = abrirDicionario;
+
+  wordRow.appendChild(mkBtn("Limpar", function() {
+    if (typeof applyWordHighlight === "function") applyWordHighlight("");
+    fechar();
+  }));
+  wordRow.appendChild(mkBtn("Dicionario", abrirDicionario, "#4F46E5"));
+  wordRow.appendChild(mkBtn("X", fechar));
+
+  bar.appendChild(verseRow);
+  bar.appendChild(wordRow);
+  document.body.appendChild(bar);
+
+  document.addEventListener("click", function(e) {
+    if (e.target && e.target.closest && e.target.closest("#float-bar-final")) return;
+
+    var num = e.target && e.target.closest ? e.target.closest(".verse-num") : null;
+    if (num) {
+      e.stopPropagation();
+      var item = num.closest(".verse-item");
+      if (item) {
+        document.querySelectorAll(".verse-item.selected").forEach(function(x) { x.classList.remove("selected"); });
+        item.classList.add("selected");
+        if (typeof state !== "undefined") state.selectedVerseText = item.innerText || "";
+      }
+      verseRow.style.display = "flex";
+      wordRow.style.display = "none";
+      bar.style.display = "flex";
+      return;
+    }
+
+    var word = e.target && e.target.closest ? e.target.closest(".v-word") : null;
+    if (word) {
+      e.stopPropagation();
+      var clean = (word.textContent || "").replace(/[.,;:!?()"“”'—]/g, "").trim();
+      if (typeof state !== "undefined" && clean) state.selectedWord = clean;
+      wordTitle.textContent = "\"" + clean + "\"";
+      verseRow.style.display = "none";
+      wordRow.style.display = "flex";
+      bar.style.display = "flex";
+      return;
+    }
+
+    fechar();
+  }, true);
+})();
+</script>
+<!-- /TOOLBAR_DEFINITIVA -->
 </body></html>
