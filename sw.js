@@ -1,4 +1,4 @@
-const APP_CACHE = "biblia-3em1-app-v36";
+const APP_CACHE = "biblia-3em1-app-v39";
 const API_CACHE = "biblia-3em1-api-v1";
 const CORE_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 

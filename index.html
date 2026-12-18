@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /><title>Biblia Completa 3-em-1</title><style>
+<html lang="pt-BR"><head>
+
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /><title>Biblia Completa 3-em-1</title><style>
 :root { --bg:#F8FAFC; --card:#FFFFFF; --text:#0F172A; --muted:#64748B; --accent:#4F46E5; --accent-soft:#EEF2FF; --success:#10B981; --border:#E2E8F0; --font-size:16px; }
 body.dark { --bg:#0B1120; --card:#1E293B; --text:#F8FAFC; --muted:#94A3B8; --accent:#818CF8; --accent-soft:#1E1B4B; --success:#34D399; --border:#334155; }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -2904,7 +2906,9 @@ body.opt-hide-en .verse-en { display: none !important; }
 
 
 
-<!-- CLEAN_BAR -->
+
+
+<!-- TOUCH_FIX -->
 <style>
 #verse-toolbar, #verse-toolbar-v2, #float-bar-final { display: none !important; }
 #app-float-bar {
@@ -2923,8 +2927,8 @@ body.opt-hide-en .verse-en { display: none !important; }
   display: none;
   flex-direction: column;
   gap: 6px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
-  z-index: 60000;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  z-index: 90000;
 }
 #app-float-bar .afb-row {
   display: flex;
@@ -2933,6 +2937,7 @@ body.opt-hide-en .verse-en { display: none !important; }
   align-items: center;
   width: 100%;
 }
+.verse-num, .v-word { cursor: pointer; }
 </style>
 <script>
 (function() {
@@ -2949,7 +2954,6 @@ body.opt-hide-en .verse-en { display: none !important; }
   wLabel.style.cssText = "color:var(--accent); font-size:13px;";
   wRow.appendChild(wLabel);
 
-  var saved = { verseKey: "", verseText: "", ctx: "bible", word: "", wordKey: "", wordLang: "pt" };
   var cores = [
     ["hl-yellow", "#FDE047"],
     ["hl-green", "#6EE7B7"],
@@ -2964,63 +2968,76 @@ body.opt-hide-en .verse-en { display: none !important; }
   }
   window.closeToolbar = hideBar;
 
-  function syncState() {
-    if (typeof state === "undefined") return;
-    if (saved.verseKey) state.selectedVerseKey = saved.verseKey;
-    if (saved.verseText) state.selectedVerseText = saved.verseText;
-    if (saved.ctx) state.activeContext = saved.ctx;
-    if (saved.word) state.selectedWord = saved.word;
-    if (saved.wordKey) state.selectedWordKey = saved.wordKey;
-    if (saved.wordLang) state.selectedWordLang = saved.wordLang;
+  function detectContext() {
+    var modal = document.getElementById("main-modal");
+    if (modal && modal.style.display === "flex" && typeof currentModalRef !== "undefined" && currentModalRef) {
+      return currentModalRef.type || "bible";
+    }
+    return "bible";
   }
 
-  function btn(label, onClick, bg) {
+  function detectVerseKey(itemEl, ctx) {
+    var numEl = itemEl ? itemEl.querySelector(".verse-num") : null;
+    var rawNum = numEl ? (numEl.textContent || "").trim() : "1";
+    if (ctx === "youth" && typeof currentModalRef !== "undefined" && currentModalRef && currentModalRef.data) {
+      return "YOUTH_" + currentModalRef.data.id + "_" + rawNum;
+    }
+    if (ctx === "kids" && typeof currentModalRef !== "undefined" && currentModalRef && currentModalRef.data) {
+      return "KIDS_" + currentModalRef.data.id + "_" + rawNum;
+    }
+    var sb = document.getElementById("sel-book");
+    var sc = document.getElementById("sel-chapter");
+    var bId = (sb && sb.value) ? sb.value : "GEN";
+    var ch = (sc && sc.value) ? sc.value : "1";
+    var vNum = rawNum.replace(/\D+/g, "") || "1";
+    return bId + "_" + ch + "_" + vNum;
+  }
+
+  function addBtn(row, txt, fn, bg) {
     var b = document.createElement("button");
     b.type = "button";
     b.className = "icon-btn";
-    b.textContent = label;
+    b.textContent = txt;
     if (bg) {
       b.style.background = bg;
       b.style.color = "#fff";
     }
     b.addEventListener("click", function(ev) {
       ev.stopPropagation();
-      syncState();
-      onClick();
+      fn();
     });
-    return b;
+    row.appendChild(b);
   }
 
   cores.forEach(function(c) {
-    var dot = document.createElement("button");
-    dot.type = "button";
-    dot.className = "color-dot";
-    dot.style.background = c[1];
-    dot.addEventListener("click", function(ev) {
+    var d = document.createElement("button");
+    d.type = "button";
+    d.className = "color-dot";
+    d.style.background = c[1];
+    d.addEventListener("click", function(ev) {
       ev.stopPropagation();
-      syncState();
       if (typeof applyHighlight === "function") applyHighlight(c[0]);
       hideBar();
     });
-    vRow.appendChild(dot);
+    vRow.appendChild(d);
   });
 
-  vRow.appendChild(btn("Limpar", function() {
+  addBtn(vRow, "Limpar", function() {
     if (typeof applyHighlight === "function") applyHighlight("");
     hideBar();
-  }));
-  vRow.appendChild(btn("Estudo", function() {
+  });
+  addBtn(vRow, "Estudo", function() {
     if (typeof addVerseNote === "function") addVerseNote();
     hideBar();
-  }));
-  vRow.appendChild(btn("Notinha", function() {
+  });
+  addBtn(vRow, "Notinha", function() {
     if (typeof sendSelectionToSticky === "function") sendSelectionToSticky();
     hideBar();
-  }));
+  });
 
 
-  vRow.appendChild(btn("Etiqueta", function() {
-    var k = (typeof state !== "undefined" && state.selectedVerseKey) || saved.verseKey;
+  addBtn(vRow, "Etiqueta", function() {
+    var k = (typeof state !== "undefined") ? state.selectedVerseKey : "";
     if (!k) return;
     var map = {};
     try { map = JSON.parse(localStorage.getItem("u6_study_cats") || "{}"); } catch (e) {}
@@ -3032,47 +3049,45 @@ body.opt-hide-en .verse-en { display: none !important; }
     if (typeof renderStudiesTab === "function") renderStudiesTab();
     if (typeof showToast === "function") showToast(ans.trim() ? "Etiqueta: " + ans.trim() : "Etiqueta removida");
     hideBar();
-  }));
-  vRow.appendChild(btn("WA", function() {
-    if (typeof shareVia === "function") shareVia("wa", saved.verseText || (typeof state !== "undefined" ? state.selectedVerseText : ""));
-  }, "#16A34A"));
-  vRow.appendChild(btn("TG", function() {
-    if (typeof shareVia === "function") shareVia("tg", saved.verseText || (typeof state !== "undefined" ? state.selectedVerseText : ""));
-  }, "#0284C7"));
-  vRow.appendChild(btn("SMS", function() {
-    if (typeof shareVia === "function") shareVia("sms", saved.verseText || (typeof state !== "undefined" ? state.selectedVerseText : ""));
-  }, "#475569"));
-  vRow.appendChild(btn("X", hideBar));
+  });
+  addBtn(vRow, "WA", function() {
+    if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("wa", state.selectedVerseText);
+  }, "#16A34A");
+  addBtn(vRow, "TG", function() {
+    if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("tg", state.selectedVerseText);
+  }, "#0284C7");
+  addBtn(vRow, "SMS", function() {
+    if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("sms", state.selectedVerseText);
+  }, "#475569");
+  addBtn(vRow, "X", hideBar);
 
   var jRow = document.createElement("div");
   jRow.className = "afb-row";
   jRow.style.cssText = "border-top:1px solid var(--border); padding-top:5px;";
   [["Biblia", "bible"], ["Adulto", "adult"], ["Jovem", "youth"], ["Kids", "kids"]].forEach(function(par) {
-    jRow.appendChild(btn(par[0], function() {
+    addBtn(jRow, par[0], function() {
       if (typeof jumpFromSelection === "function") jumpFromSelection(par[1]);
       hideBar();
-    }));
+    });
   });
   vRow.appendChild(jRow);
 
   cores.forEach(function(c) {
-    var dot = document.createElement("button");
-    dot.type = "button";
-    dot.className = "color-dot";
-    dot.style.background = c[1];
-    dot.addEventListener("click", function(ev) {
+    var d = document.createElement("button");
+    d.type = "button";
+    d.className = "color-dot";
+    d.style.background = c[1];
+    d.addEventListener("click", function(ev) {
       ev.stopPropagation();
-      syncState();
       if (typeof applyWordHighlight === "function") applyWordHighlight(c[0]);
       hideBar();
     });
-    wRow.appendChild(dot);
+    wRow.appendChild(d);
   });
 
-  async function runDict() {
-    syncState();
-    var w = ((typeof state !== "undefined" && state.selectedWord) || saved.word || "").trim();
-    var lang = (typeof state !== "undefined" && state.selectedWordLang) || saved.wordLang || "pt";
+  async function abrirDict() {
+    var w = (typeof state !== "undefined" && state.selectedWord) ? state.selectedWord.trim() : "";
+    var lang = (typeof state !== "undefined" && state.selectedWordLang) ? state.selectedWordLang : "pt";
     if (!w) return;
     var meaning = "";
     var enc = encodeURIComponent(w.toLowerCase());
@@ -3112,56 +3127,70 @@ body.opt-hide-en .verse-en { display: none !important; }
     }
     hideBar();
   }
-  window.lookupAndSaveWord = runDict;
+  window.lookupAndSaveWord = abrirDict;
 
-  wRow.appendChild(btn("Limpar", function() {
+  addBtn(wRow, "Limpar", function() {
     if (typeof applyWordHighlight === "function") applyWordHighlight("");
     hideBar();
-  }));
-  wRow.appendChild(btn("Dicionario", runDict, "#4F46E5"));
-  wRow.appendChild(btn("X", hideBar));
+  });
+  addBtn(wRow, "Dicionario", abrirDict, "#4F46E5");
+  addBtn(wRow, "X", hideBar);
 
   bar.appendChild(vRow);
   bar.appendChild(wRow);
   document.body.appendChild(bar);
 
   document.addEventListener("click", function(e) {
-    if (e.target && e.target.closest && e.target.closest("#app-float-bar")) return;
+    var tgt = e.target;
+    if (!tgt || !tgt.closest) return;
+    if (tgt.closest("#app-float-bar")) return;
 
-    var numEl = e.target && e.target.closest ? e.target.closest(".verse-num") : null;
+    var numEl = tgt.closest(".verse-num");
     if (numEl) {
-      setTimeout(function() {
-        var item = numEl.closest(".verse-item");
-        saved.verseKey = (typeof state !== "undefined" && state.selectedVerseKey) || "";
-        saved.verseText = (typeof state !== "undefined" && state.selectedVerseText) || (item ? item.innerText : "");
-        saved.ctx = (typeof state !== "undefined" && state.activeContext) || "bible";
-        if (item) item.classList.add("selected");
-        vRow.style.display = "flex";
-        wRow.style.display = "none";
-        bar.style.display = "flex";
-      }, 10);
+      var item = numEl.closest(".verse-item");
+      var ctx = detectContext();
+      var vKey = detectVerseKey(item, ctx);
+      if (typeof state !== "undefined") {
+        state.activeContext = ctx;
+        state.selectedVerseKey = vKey;
+        state.selectedVerseText = item ? (item.innerText || "").trim() : "";
+      }
+      document.querySelectorAll(".verse-item.selected").forEach(function(x) { x.classList.remove("selected"); });
+      if (item) item.classList.add("selected");
+      vRow.style.display = "flex";
+      wRow.style.display = "none";
+      bar.style.display = "flex";
       return;
     }
 
-    var wordEl = e.target && e.target.closest ? e.target.closest(".v-word") : null;
+    var wordEl = tgt.closest(".v-word");
     if (wordEl) {
-      setTimeout(function() {
-        var clean = (wordEl.textContent || "").replace(/[.,;:!?()"“”'—]/g, "").trim();
-        saved.word = (typeof state !== "undefined" && state.selectedWord) || clean;
-        saved.wordKey = (typeof state !== "undefined" && state.selectedWordKey) || "";
-        saved.wordLang = (typeof state !== "undefined" && state.selectedWordLang) || "pt";
-        wordEl.classList.add("word-selected");
-        wLabel.textContent = saved.word;
-        vRow.style.display = "none";
-        wRow.style.display = "flex";
-        bar.style.display = "flex";
-      }, 10);
+      var itemW = wordEl.closest(".verse-item");
+      var ctxW = detectContext();
+      var vKeyW = detectVerseKey(itemW, ctxW);
+      var clean = (wordEl.textContent || "").replace(/[.,;:!?()"“”'—]/g, "").trim();
+      var langW = wordEl.closest(".verse-en") ? "en" : ((typeof state !== "undefined" && state.lang === "en") ? "en" : "pt");
+      var words = itemW ? Array.from(itemW.querySelectorAll(".v-word")) : [];
+      var wIdx = Math.max(0, words.indexOf(wordEl));
+      if (typeof state !== "undefined") {
+        state.activeContext = ctxW;
+        state.selectedWord = clean;
+        state.selectedWordLang = langW;
+        state.selectedWordKey = vKeyW + "_" + langW + "_" + wIdx;
+      }
+      document.querySelectorAll(".v-word.word-selected").forEach(function(x) { x.classList.remove("word-selected"); });
+      wordEl.classList.add("word-selected");
+      wLabel.textContent = clean;
+      vRow.style.display = "none";
+      wRow.style.display = "flex";
+      bar.style.display = "flex";
       return;
     }
 
     hideBar();
-  }, false);
+  }, true);
 })();
+
 </script>
-<!-- /CLEAN_BAR -->
+<!-- /TOUCH_FIX -->
 </body></html>
