@@ -2902,56 +2902,54 @@ body.opt-hide-en .verse-en { display: none !important; }
 
 
 
-<!-- TOOLBAR_DEFINITIVA -->
+
+
+<!-- CLEAN_BAR -->
 <style>
-#verse-toolbar, #verse-toolbar-v2 { display: none !important; }
-#float-bar-final {
-  position: fixed !important;
-  bottom: 14px !important;
-  left: 10px !important;
-  right: 10px !important;
-  margin: 0 auto !important;
-  max-width: 520px !important;
-  box-sizing: border-box !important;
-  background: var(--card) !important;
-  color: var(--text) !important;
-  border: 2px solid var(--accent) !important;
-  border-radius: 14px !important;
-  padding: 10px !important;
+#verse-toolbar, #verse-toolbar-v2, #float-bar-final { display: none !important; }
+#app-float-bar {
+  position: fixed;
+  bottom: 12px;
+  left: 8px;
+  right: 8px;
+  margin: 0 auto;
+  max-width: 520px;
+  box-sizing: border-box;
+  background: var(--card);
+  color: var(--text);
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  padding: 10px;
   display: none;
   flex-direction: column;
   gap: 6px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
-  z-index: 50000 !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  z-index: 60000;
 }
-#float-bar-final .fb-row {
+#app-float-bar .afb-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  flex-wrap: wrap;
   width: 100%;
 }
 </style>
 <script>
 (function() {
-  var old = document.getElementById("float-bar-final");
-  if (old && old.parentNode) old.parentNode.removeChild(old);
-
   var bar = document.createElement("div");
-  bar.id = "float-bar-final";
+  bar.id = "app-float-bar";
 
-  var verseRow = document.createElement("div");
-  verseRow.className = "fb-row";
-  verseRow.style.display = "none";
+  var vRow = document.createElement("div");
+  vRow.className = "afb-row";
 
-  var wordRow = document.createElement("div");
-  wordRow.className = "fb-row";
-  wordRow.style.display = "none";
+  var wRow = document.createElement("div");
+  wRow.className = "afb-row";
 
-  var wordTitle = document.createElement("strong");
-  wordTitle.style.cssText = "color:var(--accent); font-size:13px; margin-right:2px;";
-  wordRow.appendChild(wordTitle);
+  var wLabel = document.createElement("strong");
+  wLabel.style.cssText = "color:var(--accent); font-size:13px;";
+  wRow.appendChild(wLabel);
 
+  var saved = { verseKey: "", verseText: "", ctx: "bible", word: "", wordKey: "", wordLang: "pt" };
   var cores = [
     ["hl-yellow", "#FDE047"],
     ["hl-green", "#6EE7B7"],
@@ -2959,133 +2957,139 @@ body.opt-hide-en .verse-en { display: none !important; }
     ["hl-pink", "#F9A8D4"]
   ];
 
-  function fechar() {
+  function hideBar() {
     bar.style.display = "none";
-    document.querySelectorAll(".verse-item.selected").forEach(function(el) {
-      el.classList.remove("selected");
-    });
-    document.querySelectorAll(".v-word.word-selected").forEach(function(el) {
-      el.classList.remove("word-selected");
-    });
+    document.querySelectorAll(".verse-item.selected").forEach(function(el) { el.classList.remove("selected"); });
+    document.querySelectorAll(".v-word.word-selected").forEach(function(el) { el.classList.remove("word-selected"); });
   }
-  window.closeToolbar = fechar;
+  window.closeToolbar = hideBar;
 
-  function mkBtn(txt, fn, bg) {
+  function syncState() {
+    if (typeof state === "undefined") return;
+    if (saved.verseKey) state.selectedVerseKey = saved.verseKey;
+    if (saved.verseText) state.selectedVerseText = saved.verseText;
+    if (saved.ctx) state.activeContext = saved.ctx;
+    if (saved.word) state.selectedWord = saved.word;
+    if (saved.wordKey) state.selectedWordKey = saved.wordKey;
+    if (saved.wordLang) state.selectedWordLang = saved.wordLang;
+  }
+
+  function btn(label, onClick, bg) {
     var b = document.createElement("button");
     b.type = "button";
     b.className = "icon-btn";
-    b.textContent = txt;
+    b.textContent = label;
     if (bg) {
       b.style.background = bg;
       b.style.color = "#fff";
     }
     b.addEventListener("click", function(ev) {
       ev.stopPropagation();
-      fn();
+      syncState();
+      onClick();
     });
     return b;
   }
 
-  cores.forEach(function(par) {
-    var d = document.createElement("button");
-    d.type = "button";
-    d.className = "color-dot";
-    d.style.background = par[1];
-    d.addEventListener("click", function(ev) {
+  cores.forEach(function(c) {
+    var dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "color-dot";
+    dot.style.background = c[1];
+    dot.addEventListener("click", function(ev) {
       ev.stopPropagation();
-      if (typeof applyHighlight === "function") applyHighlight(par[0]);
-      fechar();
+      syncState();
+      if (typeof applyHighlight === "function") applyHighlight(c[0]);
+      hideBar();
     });
-    verseRow.appendChild(d);
+    vRow.appendChild(dot);
   });
 
-  verseRow.appendChild(mkBtn("Limpar", function() {
+  vRow.appendChild(btn("Limpar", function() {
     if (typeof applyHighlight === "function") applyHighlight("");
-    fechar();
+    hideBar();
   }));
-  verseRow.appendChild(mkBtn("Estudo", function() {
+  vRow.appendChild(btn("Estudo", function() {
     if (typeof addVerseNote === "function") addVerseNote();
-    fechar();
+    hideBar();
   }));
-  verseRow.appendChild(mkBtn("Notinha", function() {
+  vRow.appendChild(btn("Notinha", function() {
     if (typeof sendSelectionToSticky === "function") sendSelectionToSticky();
-    fechar();
+    hideBar();
   }));
-  verseRow.appendChild(mkBtn("Etiqueta", function() {
-    var k = (typeof state !== "undefined") ? state.selectedVerseKey : "";
+
+
+  vRow.appendChild(btn("Etiqueta", function() {
+    var k = (typeof state !== "undefined" && state.selectedVerseKey) || saved.verseKey;
     if (!k) return;
     var map = {};
     try { map = JSON.parse(localStorage.getItem("u6_study_cats") || "{}"); } catch (e) {}
-    var val = prompt("Etiqueta (vazio remove):", map[k] || "");
-    if (val === null) return;
-    if (val.trim()) map[k] = val.trim();
+    var ans = prompt("Etiqueta (vazio remove):", map[k] || "");
+    if (ans === null) return;
+    if (ans.trim()) map[k] = ans.trim();
     else delete map[k];
     localStorage.setItem("u6_study_cats", JSON.stringify(map));
     if (typeof renderStudiesTab === "function") renderStudiesTab();
-    if (typeof showToast === "function") showToast(val.trim() ? "Etiqueta: " + val.trim() : "Etiqueta removida");
-    fechar();
+    if (typeof showToast === "function") showToast(ans.trim() ? "Etiqueta: " + ans.trim() : "Etiqueta removida");
+    hideBar();
   }));
-  verseRow.appendChild(mkBtn("WA", function() {
-    if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("wa", state.selectedVerseText);
+  vRow.appendChild(btn("WA", function() {
+    if (typeof shareVia === "function") shareVia("wa", saved.verseText || (typeof state !== "undefined" ? state.selectedVerseText : ""));
   }, "#16A34A"));
-  verseRow.appendChild(mkBtn("TG", function() {
-    if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("tg", state.selectedVerseText);
+  vRow.appendChild(btn("TG", function() {
+    if (typeof shareVia === "function") shareVia("tg", saved.verseText || (typeof state !== "undefined" ? state.selectedVerseText : ""));
   }, "#0284C7"));
-  verseRow.appendChild(mkBtn("SMS", function() {
-    if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("sms", state.selectedVerseText);
+  vRow.appendChild(btn("SMS", function() {
+    if (typeof shareVia === "function") shareVia("sms", saved.verseText || (typeof state !== "undefined" ? state.selectedVerseText : ""));
   }, "#475569"));
-  verseRow.appendChild(mkBtn("X", fechar));
+  vRow.appendChild(btn("X", hideBar));
 
-  var jumpRow = document.createElement("div");
-  jumpRow.style.cssText = "width:100%; display:flex; gap:5px; flex-wrap:wrap; margin-top:4px; padding-top:4px; border-top:1px solid var(--border);";
-  [
-    ["Biblia", "bible"],
-    ["Adulto", "adult"],
-    ["Jovem", "youth"],
-    ["Kids", "kids"]
-  ].forEach(function(par) {
-    jumpRow.appendChild(mkBtn(par[0], function() {
+  var jRow = document.createElement("div");
+  jRow.className = "afb-row";
+  jRow.style.cssText = "border-top:1px solid var(--border); padding-top:5px;";
+  [["Biblia", "bible"], ["Adulto", "adult"], ["Jovem", "youth"], ["Kids", "kids"]].forEach(function(par) {
+    jRow.appendChild(btn(par[0], function() {
       if (typeof jumpFromSelection === "function") jumpFromSelection(par[1]);
-      fechar();
+      hideBar();
     }));
   });
-  verseRow.appendChild(jumpRow);
+  vRow.appendChild(jRow);
 
-  cores.forEach(function(par) {
-    var d = document.createElement("button");
-    d.type = "button";
-    d.className = "color-dot";
-    d.style.background = par[1];
-    d.addEventListener("click", function(ev) {
+  cores.forEach(function(c) {
+    var dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "color-dot";
+    dot.style.background = c[1];
+    dot.addEventListener("click", function(ev) {
       ev.stopPropagation();
-      if (typeof applyWordHighlight === "function") applyWordHighlight(par[0]);
-      fechar();
+      syncState();
+      if (typeof applyWordHighlight === "function") applyWordHighlight(c[0]);
+      hideBar();
     });
-    wordRow.appendChild(d);
+    wRow.appendChild(dot);
   });
 
-  async function abrirDicionario() {
-    var w = (typeof state !== "undefined" && state.selectedWord) ? state.selectedWord.trim() : "";
-    var lang = (typeof state !== "undefined" && state.selectedWordLang) ? state.selectedWordLang : "pt";
+  async function runDict() {
+    syncState();
+    var w = ((typeof state !== "undefined" && state.selectedWord) || saved.word || "").trim();
+    var lang = (typeof state !== "undefined" && state.selectedWordLang) || saved.wordLang || "pt";
     if (!w) return;
     var meaning = "";
     var enc = encodeURIComponent(w.toLowerCase());
     var proto = "https:" + "//";
     try {
       if (lang === "en") {
-        var rEn = await fetch(proto + "api.dictionaryapi" + ".dev/api/v2/entries/en/" + enc);
-        if (rEn.ok) {
-          var dEn = await rEn.json();
-          if (Array.isArray(dEn) && dEn[0] && dEn[0].meanings && dEn[0].meanings[0] && dEn[0].meanings[0].definitions && dEn[0].meanings[0].definitions[0]) {
-            meaning = dEn[0].meanings[0].definitions[0].definition;
-          }
+        var r1 = await fetch(proto + "api.dictionaryapi" + ".dev/api/v2/entries/en/" + enc);
+        if (r1.ok) {
+          var j1 = await r1.json();
+          meaning = (((j1[0] || {}).meanings || [])[0] || {}).definitions?.[0]?.definition || "";
         }
       } else {
-        var rPt = await fetch(proto + "api.dicionario-aberto" + ".net/word/" + enc);
-        if (rPt.ok) {
-          var dPt = await rPt.json();
-          if (Array.isArray(dPt) && dPt[0] && dPt[0].xml) {
-            var doc = new DOMParser().parseFromString(dPt[0].xml, "text/xml");
+        var r2 = await fetch(proto + "api.dicionario-aberto" + ".net/word/" + enc);
+        if (r2.ok) {
+          var j2 = await r2.json();
+          if (j2 && j2[0] && j2[0].xml) {
+            var doc = new DOMParser().parseFromString(j2[0].xml, "text/xml");
             meaning = Array.from(doc.querySelectorAll("def")).map(function(n) {
               return (n.textContent || "").replace(/\s+/g, " ").trim();
             }).filter(Boolean).join(" | ").slice(0, 360);
@@ -3093,58 +3097,71 @@ body.opt-hide-en .verse-en { display: none !important; }
         }
       }
     } catch (e) {}
-    var finalTxt = prompt(
+    var ans = prompt(
       w.toUpperCase() + " (" + lang.toUpperCase() + ")" + (meaning ? " - confirme ou edite:" : " - digite o significado:"),
       meaning
     );
-    if (finalTxt && finalTxt.trim() && typeof state !== "undefined") {
+    if (ans && ans.trim() && typeof state !== "undefined") {
       state.savedDict = (state.savedDict || []).filter(function(x) {
         return !(x.word.toLowerCase() === w.toLowerCase() && x.lang === lang);
       });
-      state.savedDict.unshift({ word: w, lang: lang, meaning: finalTxt.trim() });
+      state.savedDict.unshift({ word: w, lang: lang, meaning: ans.trim() });
       if (typeof saveS === "function") saveS("dict", state.savedDict);
       if (typeof renderSavedDict === "function") renderSavedDict();
       if (typeof showToast === "function") showToast("Salvo no Dicionario!");
     }
-    fechar();
+    hideBar();
   }
-  window.lookupAndSaveWord = abrirDicionario;
+  window.lookupAndSaveWord = runDict;
 
-  wordRow.appendChild(mkBtn("Limpar", function() {
+  wRow.appendChild(btn("Limpar", function() {
     if (typeof applyWordHighlight === "function") applyWordHighlight("");
-    fechar();
+    hideBar();
   }));
-  wordRow.appendChild(mkBtn("Dicionario", abrirDicionario, "#4F46E5"));
-  wordRow.appendChild(mkBtn("X", fechar));
+  wRow.appendChild(btn("Dicionario", runDict, "#4F46E5"));
+  wRow.appendChild(btn("X", hideBar));
 
-  bar.appendChild(verseRow);
-  bar.appendChild(wordRow);
+  bar.appendChild(vRow);
+  bar.appendChild(wRow);
   document.body.appendChild(bar);
 
   document.addEventListener("click", function(e) {
-    if (e.target && e.target.closest && e.target.closest("#float-bar-final")) return;
+    if (e.target && e.target.closest && e.target.closest("#app-float-bar")) return;
 
-    var num = e.target && e.target.closest ? e.target.closest(".verse-num") : null;
-    if (num) {
-      verseRow.style.display = "flex";
-      wordRow.style.display = "none";
-      bar.style.display = "flex";
+    var numEl = e.target && e.target.closest ? e.target.closest(".verse-num") : null;
+    if (numEl) {
+      setTimeout(function() {
+        var item = numEl.closest(".verse-item");
+        saved.verseKey = (typeof state !== "undefined" && state.selectedVerseKey) || "";
+        saved.verseText = (typeof state !== "undefined" && state.selectedVerseText) || (item ? item.innerText : "");
+        saved.ctx = (typeof state !== "undefined" && state.activeContext) || "bible";
+        if (item) item.classList.add("selected");
+        vRow.style.display = "flex";
+        wRow.style.display = "none";
+        bar.style.display = "flex";
+      }, 10);
       return;
     }
 
-    var word = e.target && e.target.closest ? e.target.closest(".v-word") : null;
-    if (word) {
-      var clean = (word.textContent || "").replace(/[.,;:!?()"“”'—]/g, "").trim();
-      wordTitle.textContent = "\"" + (clean || (typeof state !== "undefined" ? state.selectedWord : "")) + "\"";
-      verseRow.style.display = "none";
-      wordRow.style.display = "flex";
-      bar.style.display = "flex";
+    var wordEl = e.target && e.target.closest ? e.target.closest(".v-word") : null;
+    if (wordEl) {
+      setTimeout(function() {
+        var clean = (wordEl.textContent || "").replace(/[.,;:!?()"“”'—]/g, "").trim();
+        saved.word = (typeof state !== "undefined" && state.selectedWord) || clean;
+        saved.wordKey = (typeof state !== "undefined" && state.selectedWordKey) || "";
+        saved.wordLang = (typeof state !== "undefined" && state.selectedWordLang) || "pt";
+        wordEl.classList.add("word-selected");
+        wLabel.textContent = saved.word;
+        vRow.style.display = "none";
+        wRow.style.display = "flex";
+        bar.style.display = "flex";
+      }, 10);
       return;
     }
 
-    fechar();
+    hideBar();
   }, false);
 })();
 </script>
-<!-- /TOOLBAR_DEFINITIVA -->
+<!-- /CLEAN_BAR -->
 </body></html>
