@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /><meta name="theme-color" content="#4F46E5" /><title>Bíblia Completa 3-em-1</title><style>
+:root { --bg:#F8FAFC; --card:#FFFFFF; --text:#0F172A; --muted:#64748B; --accent:#4F46E5; --accent-soft:#EEF2FF; --success:#10B981; --border:#E2E8F0; --font-size:16px; }
+body.dark { --bg:#0B1120; --card:#1E293B; --text:#F8FAFC; --muted:#94A3B8; --accent:#818CF8; --accent-soft:#1E1B4B; --success:#34D399; --border:#334155; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); overflow-x:hidden; }
+header { position:sticky; top:0; z-index:50; background:var(--card); border-bottom:1px solid var(--border); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:6px; }
+.brand { font-weight:900; font-size:15px; color:var(--accent); cursor:pointer; }
+.controls { display:flex; gap:4px; align-items:center; }
+.pill-group { display:flex; background:var(--bg); border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+.pill-btn { border:none; background:transparent; color:var(--text); padding:5px 7px; font-size:11px; font-weight:800; cursor:pointer; }
+.pill-btn.active { background:var(--accent); color:#fff; }
+.icon-btn { border:1px solid var(--border); background:var(--bg); color:var(--text); border-radius:8px; padding:5px 8px; font-size:12px; font-weight:700; cursor:pointer; }
+.tab-strip { display:flex; overflow-x:auto; background:var(--card); border-bottom:1px solid var(--border); scrollbar-width:none; position:sticky; top:48px; z-index:45; }
+.tab-strip::-webkit-scrollbar { display:none; }
+.tab-btn { flex:0 0 auto; padding:11px 15px; border:none; background:transparent; color:var(--muted); font-weight:800; font-size:13px; border-bottom:3px solid transparent; cursor:pointer; white-space:nowrap; }
+.tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+.slider-viewport { width:100%; overflow:hidden; }
+.slider-track { display:flex; width:600%; transition:transform 0.28s cubic-bezier(0.25,0.8,0.25,1); }
+.slide-page { width:16.6666%; padding:14px; max-width:100vw; min-height:calc(100vh - 100px); padding-bottom:90px; }
+.page-inner { max-width:720px; margin:0 auto; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,0.03); }
+.item-card { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px; border-radius:14px; border:1px solid var(--border); background:var(--card); margin-bottom:9px; cursor:pointer; }
+.item-card.done { border-left:5px solid var(--success); }
+.check-btn { width:28px; height:28px; border-radius:50%; border:2px solid var(--accent); display:flex; align-items:center; justify-content:center; font-weight:900; flex-shrink:0; }
+.item-card.done .check-btn { background:var(--success); border-color:var(--success); color:#fff; }
+.btn { background:var(--accent); color:#fff; border:none; border-radius:12px; padding:11px 14px; font-weight:700; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+.btn.secondary { background:var(--bg); color:var(--text); border:1px solid var(--border); }
+.btn.success { background:var(--success); color:#fff; }
+.btn.full { width:100%; }
+input, select { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; margin-bottom:10px; }
+.grid-3 { display:grid; grid-template-columns:2fr 1fr 1fr; gap:8px; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+.chip { padding:6px 11px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:12px; font-weight:700; cursor:pointer; }
+.chip.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+.prose-box { font-size:var(--font-size); line-height:1.85; white-space:pre-line; }
+.verse-item { padding:10px 12px; border-radius:10px; margin-bottom:6px; font-size:var(--font-size); line-height:1.7; cursor:pointer; border:1px solid transparent; }
+.verse-item.selected { border-color:var(--accent); background:var(--accent-soft); }
+.hl-yellow { background:rgba(253,224,71,0.45); }
+.hl-green { background:rgba(110,231,183,0.45); }
+.hl-blue { background:rgba(147,197,253,0.45); }
+.hl-pink { background:rgba(249,168,212,0.45); }
+.verse-num { font-weight:800; color:var(--accent); margin-right:6px; font-size:0.8em; }
+.verse-en { display:block; margin-top:6px; color:var(--muted); font-style:italic; border-left:2px solid var(--accent); padding-left:8px; }
+.note-badge { display:block; margin-top:6px; font-size:12px; background:var(--bg); padding:6px 10px; border-radius:8px; border-left:3px solid var(--success); }
+.floating-bar { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--card); border:1px solid var(--border); border-radius:14px; padding:8px 12px; display:none; gap:8px; align-items:center; box-shadow:0 8px 24px rgba(0,0,0,0.25); z-index:95; flex-wrap:wrap; max-width:95vw; }
+.color-dot { width:22px; height:22px; border-radius:50%; border:1px solid #999; cursor:pointer; }
+.modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.65); display:none; align-items:center; justify-content:center; padding:14px; z-index:80; }
+.modal-box { background:var(--card); border-radius:18px; max-width:680px; width:100%; max-height:88vh; overflow-y:auto; padding:20px; }
+.toast { position:fixed; top:70px; left:50%; transform:translateX(-50%); background:#0F172A; color:#fff; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:700; display:none; z-index:99; }
+.quiz-opt { width:100%; text-align:left; padding:12px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); margin-bottom:8px; font-size:14px; font-weight:700; cursor:pointer; }
+.quiz-opt.correct { background:var(--success); color:#fff; }
+.quiz-opt.wrong { background:#DC2626; color:#fff; }
+.kids-banner { border-radius:16px; padding:18px; text-align:center; color:#fff; margin-bottom:12px; background:linear-gradient(135deg,#2563EB,#38BDF8); }
+.sticker-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+.sticker-box { border:2px dashed var(--border); border-radius:12px; padding:10px; text-align:center; opacity:0.45; font-size:12px; font-weight:700; }
+.sticker-box.ok { border:2px solid #F59E0B; background:var(--accent-soft); opacity:1; }
+iframe[src*="netlify"], div[style*="Powered by Netlify"], a[href*="netlify.com"] { display:none !important; }
+</style><link rel="manifest" href="manifest.json" /><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script></head><body><div id="toast" class="toast"></div><header><div class="brand" id="app-brand" onclick="changeUserName()">📖 Bíblia Completa 3-em-1 ✏️</div><div class="controls"><div class="pill-group"><button class="pill-btn active" onclick="setLangMode('pt')" id="lang-pt">PT</button><button class="pill-btn" onclick="setLangMode('en')" id="lang-en">EN</button><button class="pill-btn" onclick="setLangMode('bi')" id="lang-bi">PT+EN</button></div><button class="icon-btn" onclick="changeFont(-1)">A-</button><button class="icon-btn" onclick="changeFont(1)">A+</button><button class="icon-btn" onclick="toggleTheme()" id="theme-btn">🌙</button></div></header><div class="tab-strip" id="tab-strip"><button class="tab-btn active" onclick="goSlide(0)">🗓️ Adulto 365</button><button class="tab-btn" onclick="goSlide(1)">📘 Jovem Livro</button><button class="tab-btn" onclick="goSlide(2)">🌈 Kids</button><button class="tab-btn" onclick="goSlide(3)">📖 Bíblia</button><button class="tab-btn" onclick="goSlide(4)">📝 Estudos & Temas</button><button class="tab-btn" onclick="goSlide(5)">🎮 Jogos</button></div><div class="slider-viewport" id="slider-viewport"><div class="slider-track" id="slider-track"><div class="slide-page"><div class="page-inner"><div class="card"><div style="display:flex; justify-content:space-between; align-items:center;"><h2 id="t0-title" style="margin:0;">Plano Cronológico 365 Dias</h2><strong id="ad-pct" style="color:var(--success); font-size:18px;">0%</strong></div><button class="btn full" style="margin-top:10px;" id="ad-next-btn" onclick="goNextAdultDay()">▶ Próximo dia não lido</button></div><div class="card"><select id="ad-month" onchange="renderAdult()"><option value="0">📅 Todos os Meses / All Months (1–365)</option><option value="1">Mês / Month 1 (Dias/Days 1–30)</option><option value="2">Mês / Month 2 (Dias/Days 31–60)</option><option value="3">Mês / Month 3 (Dias/Days 61–90)</option><option value="4">Mês / Month 4 (Dias/Days 91–120)</option><option value="5">Mês / Month 5 (Dias/Days 121–150)</option><option value="6">Mês / Month 6 (Dias/Days 151–180)</option><option value="7">Mês / Month 7 (Dias/Days 181–210)</option><option value="8">Mês / Month 8 (Dias/Days 211–240)</option><option value="9">Mês / Month 9 (Dias/Days 241–270)</option><option value="10">Mês / Month 10 (Dias/Days 271–300)</option><option value="11">Mês / Month 11 (Dias/Days 301–330)</option><option value="12">Mês / Month 12 (Dias/Days 331–365)</option></select><input type="text" id="ad-search" placeholder="Buscar dia ou livro..." oninput="renderAdult()" /><div id="ad-days-list"></div></div></div></div><div class="slide-page"><div class="page-inner"><div class="card"><div style="display:flex; justify-content:space-between; align-items:center;"><h2 id="t1-title" style="margin:0;">A Grande História (Estilo Livro)</h2><strong id="yt-pct" style="color:var(--success); font-size:18px;">0%</strong></div><p id="t1-sub" style="margin:4px 0 0 0; font-size:13px; color:var(--muted);">Narrativa contínua sem interrupções de versículos</p></div><div id="yt-chapters-list"></div></div></div><div class="slide-page"><div class="page-inner"><div class="card" style="background:var(--accent-soft);"><div style="display:flex; justify-content:space-between; align-items:center;"><h2 id="t2-title" style="margin:0;">🌈 Bíblia Kids Ilustrada</h2><strong id="kids-stars" style="color:#D97706; font-size:17px;">⭐ 0</strong></div><div class="sticker-grid" id="kids-stickers"></div></div><div id="kids-stories-list"></div></div></div><div class="slide-page"><div class="page-inner"><div class="card"><div class="grid-3"><select id="sel-book" onchange="onBookChange()"></select><select id="sel-chapter" onchange="loadBibleChapter()"></select><select id="sel-verse" onchange="scrollToVerse()"></select></div><div style="display:flex; gap:8px;"><button class="btn secondary" style="flex:1;" id="btn-listen-ch" onclick="speakChapter()">🔊 Ouvir Capítulo</button><button class="btn secondary" onclick="stopSpeech()">⏹</button></div></div><div class="card" id="bible-reader">Carregando...</div></div></div><div class="slide-page"><div class="page-inner"><div class="card"><h2 id="t4-themes" style="margin-top:0;">🎯 Temas Rápidos</h2><div class="chips" id="theme-chips"></div><div id="theme-verses"></div></div><div class="card"><h2 id="t4-studies" style="margin-top:0;">📝 Minhas Notas e Grifos</h2><div class="chips" id="study-filters"><button class="chip active" onclick="setStudyFilter('all', this)">Todas</button><button class="chip" onclick="setStudyFilter('notes', this)">📝 Notas</button><button class="chip" style="border-bottom:3px solid #EAB308;" onclick="setStudyFilter('hl-yellow', this)">Amarelo</button><button class="chip" style="border-bottom:3px solid #10B981;" onclick="setStudyFilter('hl-green', this)">Verde</button><button class="chip" style="border-bottom:3px solid #3B82F6;" onclick="setStudyFilter('hl-blue', this)">Azul</button><button class="chip" style="border-bottom:3px solid #EC4899;" onclick="setStudyFilter('hl-pink', this)">Rosa</button></div><div id="all-notes-box"></div></div></div></div><div class="slide-page"><div class="page-inner"><div class="card" style="display:flex; justify-content:space-around; text-align:center;"><div><small id="lbl-pts">Pontos</small><br /><strong id="game-score" style="font-size:18px; color:var(--accent);">0</strong></div><div><small id="lbl-rec">Recorde</small><br /><strong id="game-record" style="font-size:18px; color:var(--success);">0</strong></div></div><div class="card"><div class="chips" id="game-mode-chips"><button class="chip active" onclick="startGame('quiz', this)">Quiz</button><button class="chip" onclick="startGame('who', this)">Quem Disse?</button><button class="chip" onclick="startGame('order', this)">Ordem</button><button class="chip" onclick="startGame('fill', this)">Versículo</button><button class="chip" onclick="startGame('book', this)">Qual Livro?</button></div><div id="game-arena"></div></div></div></div></div></div><div id="verse-toolbar" class="floating-bar"><div class="color-dot" style="background:#FDE047;" onclick="applyHighlight('hl-yellow')"></div><div class="color-dot" style="background:#6EE7B7;" onclick="applyHighlight('hl-green')"></div><div class="color-dot" style="background:#93C5FD;" onclick="applyHighlight('hl-blue')"></div><div class="color-dot" style="background:#F9A8D4;" onclick="applyHighlight('hl-pink')"></div><button class="icon-btn" onclick="applyHighlight('')">Limpar</button><button class="icon-btn" onclick="addVerseNote()">📝 Nota</button><button class="icon-btn" onclick="lookupWord()">📖 Dicionário</button><button class="icon-btn" onclick="shareSelectedVerse()">📤 Enviar</button></div><div id="main-modal" class="modal-backdrop" onclick="if(event.target===this) closeMainModal()"><div class="modal-box"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px;"><div><span id="modal-tag" style="font-size:12px; font-weight:800; color:var(--accent);"></span><h2 id="modal-title" style="margin:0; font-size:20px;"></h2></div></div></div></div><button class="icon-btn" onclick="closeMainModal()" >✕</button></div><div id="modal-body" class="prose-box"></div><div id="modal-footer" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;"></div></div></div><script>
+const PROTO = "https:" + "//";
+const BIBLE_API = PROTO + "bible-api" + ".com/data/";
+const DICT_EN_API = PROTO + "api.dictionaryapi" + ".dev/api/v2/entries/en/";
+const DICT_PT_API = PROTO + "api.dicionario-aberto" + ".net/word/";
+
+const BOOKS = [
+  {id:"GEN",pt:"Gênesis",en:"Genesis",c:50},{id:"EXO",pt:"Êxodo",en:"Exodus",c:40},
+  {id:"LEV",pt:"Levítico",en:"Leviticus",c:27},{id:"NUM",pt:"Números",en:"Numbers",c:36},
+  {id:"DEU",pt:"Deuteronômio",en:"Deuteronomy",c:34},{id:"JOS",pt:"Josué",en:"Joshua",c:24},
+  {id:"JDG",pt:"Juízes",en:"Judges",c:21},{id:"RUT",pt:"Rute",en:"Ruth",c:4},
+  {id:"1SA",pt:"1 Samuel",en:"1 Samuel",c:31},{id:"2SA",pt:"2 Samuel",en:"2 Samuel",c:24},
+  {id:"1KI",pt:"1 Reis",en:"1 Kings",c:22},{id:"2KI",pt:"2 Reis",en:"2 Kings",c:25},
+  {id:"1CH",pt:"1 Crônicas",en:"1 Chronicles",c:29},{id:"2CH",pt:"2 Crônicas",en:"2 Chronicles",c:36},
+  {id:"EZR",pt:"Esdras",en:"Ezra",c:10},{id:"NEH",pt:"Neemias",en:"Nehemiah",c:13},
+  {id:"EST",pt:"Ester",en:"Esther",c:10},{id:"JOB",pt:"Jó",en:"Job",c:42},
+  {id:"PSA",pt:"Salmos",en:"Psalms",c:150},{id:"PRO",pt:"Provérbios",en:"Proverbs",c:31},
+  {id:"ECC",pt:"Eclesiastes",en:"Ecclesiastes",c:12},{id:"SNG",pt:"Cânticos",en:"Song of Solomon",c:8},
+  {id:"ISA",pt:"Isaías",en:"Isaiah",c:66},{id:"JER",pt:"Jeremias",en:"Jeremiah",c:52},
+  {id:"LAM",pt:"Lamentações",en:"Lamentations",c:5},{id:"EZK",pt:"Ezequiel",en:"Ezekiel",c:48},
+  {id:"DAN",pt:"Daniel",en:"Daniel",c:12},{id:"HOS",pt:"Oséias",en:"Hosea",c:14},
+  {id:"JOL",pt:"Joel",en:"Joel",c:3},{id:"AMO",pt:"Amós",en:"Amos",c:9},
+  {id:"OBA",pt:"Obadias",en:"Obadiah",c:1},{id:"JON",pt:"Jonas",en:"Jonah",c:4},
+  {id:"MIC",pt:"Miquéias",en:"Micah",c:7},{id:"NAM",pt:"Naum",en:"Nahum",c:3},
+  {id:"HAB",pt:"Habacuque",en:"Habakkuk",c:3},{id:"ZEP",pt:"Sofonias",en:"Zephaniah",c:3},
+  {id:"HAG",pt:"Ageu",en:"Haggai",c:2},{id:"ZEC",pt:"Zacarias",en:"Zechariah",c:14},
+  {id:"MAL",pt:"Malaquias",en:"Malachi",c:4},{id:"MAT",pt:"Mateus",en:"Matthew",c:28},
+  {id:"MRK",pt:"Marcos",en:"Mark",c:16},{id:"LUK",pt:"Lucas",en:"Luke",c:24},
+  {id:"JHN",pt:"João",en:"John",c:21},{id:"ACT",pt:"Atos",en:"Acts",c:28},
+  {id:"ROM",pt:"Romanos",en:"Romans",c:16},{id:"1CO",pt:"1 Coríntios",en:"1 Corinthians",c:16},
+  {id:"2CO",pt:"2 Coríntios",en:"2 Corinthians",c:13},{id:"GAL",pt:"Gálatas",en:"Galatians",c:6},
+  {id:"EPH",pt:"Efésios",en:"Ephesians",c:6},{id:"PHP",pt:"Filipenses",en:"Philippians",c:4},
+  {id:"COL",pt:"Colossenses",en:"Colossians",c:4},{id:"1TH",pt:"1 Tessalonicenses",en:"1 Thessalonians",c:5},
+  {id:"2TH",pt:"2 Tessalonicenses",en:"2 Thessalonians",c:3},{id:"1TI",pt:"1 Timóteo",en:"1 Timothy",c:6},
+  {id:"2TI",pt:"2 Timóteo",en:"2 Timothy",c:4},{id:"TIT",pt:"Tito",en:"Titus",c:3},
+  {id:"PHM",pt:"Filemom",en:"Philemon",c:1},{id:"HEB",pt:"Hebreus",en:"Hebrews",c:13},
+  {id:"JAS",pt:"Tiago",en:"James",c:5},{id:"1PE",pt:"1 Pedro",en:"1 Peter",c:5},
+  {id:"2PE",pt:"2 Pedro",en:"2 Peter",c:3},{id:"1JN",pt:"1 João",en:"1 John",c:5},
+  {id:"2JN",pt:"2 João",en:"2 John",c:1},{id:"3JN",pt:"3 João",en:"3 John",c:1},
+  {id:"JUD",pt:"Judas",en:"Jude",c:1},{id:"REV",pt:"Apocalipse",en:"Revelation",c:22}
+];
+
+const THEMES = [
+  { id: "anxiety", pt: "Ansiedade e Paz", en: "Anxiety & Peace", refs: [{b:"PHP",c:4,v:6},{b:"MAT",c:6,v:34},{b:"1PE",c:5,v:7},{b:"PSA",c:23,v:1}] },
+  { id: "purpose", pt: "Propósito e Futuro", en: "Purpose & Future", refs: [{b:"JER",c:29,v:11},{b:"EPH",c:2,v:10},{b:"PRO",c:3,v:5},{b:"ROM",c:8,v:28}] },
+  { id: "friends", pt: "Amizades e Família", en: "Friends & Family", refs: [{b:"PRO",c:17,v:17},{b:"EPH",c:6,v:1},{b:"JOS",c:24,v:15},{b:"1CO",c:15,v:33}] },
+  { id: "faith", pt: "Fé e Coragem", en: "Faith & Courage", refs: [{b:"JOS",c:1,v:9},{b:"HEB",c:11,v:1},{b:"2TI",c:1,v:7},{b:"PHP",c:4,v:13}] },
+  { id: "forgiveness", pt: "Perdão e Amor", en: "Forgiveness & Love", refs: [{b:"1JN",c:1,v:9},{b:"EPH",c:4,v:32},{b:"1JN",c:4,v:8},{b:"PSA",c:103,v:12}] },
+  { id: "wisdom", pt: "Sabedoria", en: "Wisdom", refs: [{b:"JAS",c:1,v:5},{b:"PRO",c:9,v:10},{b:"PSA",c:119,v:105},{b:"COL",c:3,v:16}] }
+];
+
+const GAMES_PT = {
+  tabs: ["Quiz", "Quem Disse?", "Ordem", "Versículo", "Qual Livro?"],
+  btnCheck: "Verificar Ordem", winMsg: "✅ +10 pontos!", winOrder: "🏆 Perfeito! +25 pontos!", loseMsg: "❌ Tente a próxima!", loseOrder: "❌ Ajuste a ordem usando as setas!",
+  quiz: [
+    { q: "Qual foi a primeira coisa que Deus criou?", opts: ["A luz", "Os animais", "O sol", "O Éden"], ans: 0 },
+    { q: "Quem interpretou os sonhos do Faraó no Egito?", opts: ["Moisés", "José", "Abraão", "Josué"], ans: 1 },
+    { q: "Com quantos homens Gideão venceu a batalha?", opts: ["300", "1.000", "12", "5.000"], ans: 0 },
+    { q: "Onde Jesus nasceu?", opts: ["Nazaré", "Jerusalém", "Belém", "Jericó"], ans: 2 }
+  ],
+  who: [
+    { q: "“Eu e a minha casa serviremos ao Senhor.”", opts: ["Moisés", "Josué", "Davi", "Salomão"], ans: 1 },
+    { q: "“O Senhor é o meu pastor; nada me faltará.”", opts: ["Davi", "Isaías", "Paulo", "Pedro"], ans: 0 },
+    { q: "“Combati o bom combate, acabei a carreira, guardei a fé.”", opts: ["Pedro", "João", "Paulo", "Tiago"], ans: 2 }
+  ],
+  fill: [
+    { q: "“No princípio criou Deus os _____ e a _____.” (Gn 1:1)", opts: ["céus / terra", "mares / montes", "anjos / homens", "dias / noites"], ans: 0 },
+    { q: "“Tudo posso naquele que me _____.” (Fp 4:13)", opts: ["ilumina", "fortalece", "guia", "perdoa"], ans: 1 }
+  ],
+  book: [
+    { q: "Qual livro relata a abertura do Mar Vermelho?", opts: ["Gênesis", "Êxodo", "Levítico", "Números"], ans: 1 },
+    { q: "Qual livro termina com a visão do Novo Céu e Nova Terra?", opts: ["Daniel", "Isaías", "Apocalipse", "Atos"], ans: 2 }
+  ],
+  order: [
+    { title: "Ordene do mais ANTIGO para o mais RECENTE:", items: ["Criação do Mundo", "Dilúvio de Noé", "Torre de Babel", "Chamado de Abraão"] },
+    { title: "Ordene do mais ANTIGO para o mais RECENTE:", items: ["Nascimento de Jesus", "Sermão do Monte", "Ressurreição", "Pentecostes"] }
+  ]
+};
+
+const GAMES_EN = {
+  tabs: ["Quiz", "Who Said?", "Order", "Verse", "Which Book?"],
+  btnCheck: "Check Order", winMsg: "✅ +10 points!", winOrder: "🏆 Perfect! +25 points!", loseMsg: "❌ Try the next one!", loseOrder: "❌ Adjust order using the arrows!",
+  quiz: [
+    { q: "What was the very first thing God created?", opts: ["Light", "Animals", "The Sun", "Eden"], ans: 0 },
+    { q: "Who interpreted Pharaoh's dreams in Egypt?", opts: ["Moses", "Joseph", "Abraham", "Joshua"], ans: 1 },
+    { q: "With how many men did Gideon win the battle?", opts: ["300", "1,000", "12", "5,000"], ans: 0 },
+    { q: "Where was Jesus born?", opts: ["Nazareth", "Jerusalem", "Bethlehem", "Jericho"], ans: 2 }
+  ],
+  who: [
+    { q: "“As for me and my house, we will serve the Lord.”", opts: ["Moses", "Joshua", "David", "Solomon"], ans: 1 },
+    { q: "“The Lord is my shepherd; I shall not want.”", opts: ["David", "Isaiah", "Paul", "Peter"], ans: 0 },
+    { q: "“I have fought the good fight, I have finished the race.”", opts: ["Peter", "John", "Paul", "James"], ans: 2 }
+  ],
+  fill: [
+    { q: "“In the beginning God created the _____ and the _____.” (Gen 1:1)", opts: ["heavens / earth", "seas / mountains", "angels / men", "days / nights"], ans: 0 },
+    { q: "“I can do all things through Christ, who _____ me.” (Phil 4:13)", opts: ["enlightens", "strengthens", "guides", "forgives"], ans: 1 }
+  ],
+  book: [
+    { q: "Which book tells of the parting of the Red Sea?", opts: ["Genesis", "Exodus", "Leviticus", "Numbers"], ans: 1 },
+    { q: "Which book ends with the New Heaven and New Earth?", opts: ["Daniel", "Isaiah", "Revelation", "Acts"], ans: 2 }
+  ],
+  order: [
+    { title: "Order from OLDEST to MOST RECENT:", items: ["Creation of the World", "Noah's Flood", "Tower of Babel", "Call of Abraham"] },
+    { title: "Order from OLDEST to MOST RECENT:", items: ["Birth of Jesus", "Sermon on the Mount", "Resurrection", "Pentecost"] }
+  ]
+};
+
+
+const YOUTH_CHAPTERS = [
+  { id: 1, eraPt: "Origem", eraEn: "Origin", bookId: "GEN", ch: 1, ref: "Gênesis 1–3",
+    tPt: "1. O Projeto Original e a Ruptura", tEn: "1. The Original Design and the Fall",
+    pPt: "A história começa com um projeto perfeito. Antes de existir matéria ou tempo, Deus criou o universo com ordem e formou a humanidade à Sua imagem. Adão e Eva receberam a missão de cuidar da terra em parceria com o Criador.\n\nContudo, enganados pela serpente, escolheram rejeitar a liderança de Deus. Essa ruptura introduziu o sofrimento e a morte, mas Deus prometeu que um descendente da mulher derrotaria o mal definitivamente.",
+    pEn: "The story begins with a flawless design. Before matter or time existed, God created the universe with order and formed humanity in His image. Adam and Eve were entrusted to care for the earth in partnership with their Creator.\n\nHowever, deceived by the serpent, they chose to reject God's leadership. This rupture introduced suffering and death, yet God promised an offspring of the woman would permanently defeat evil." },
+  { id: 2, eraPt: "Origem", eraEn: "Origin", bookId: "GEN", ch: 6, ref: "Gênesis 4–11",
+    tPt: "2. Dilúvio de Noé e a Torre de Babel", tEn: "2. Noah's Flood and the Tower of Babel",
+    pPt: "Fora do Éden, a violência dominou a civilização. Deus reiniciou o mundo por meio de um dilúvio, preservando Noé, sua família e os animais na Arca, selando uma aliança com o arco-íris.\n\nPoucos séculos depois, em Babel, os povos tentaram exaltar o próprio nome longe de Deus. O Senhor confundiu seus idiomas, espalhando as nações, e decidiu escolher uma única família para abençoar todas as outras.",
+    pEn: "Outside Eden, violence dominated civilization. God reset creation through a flood, preserving Noah, his family, and the animals in the Ark, sealing a covenant with the rainbow.\n\nCenturies later at Babel, humanity tried to exalt its own name apart from God. The Lord confused their languages, scattering the nations, and chose one single family to bless every other." },
+  { id: 3, eraPt: "Patriarcas", eraEn: "Patriarchs", bookId: "GEN", ch: 12, ref: "Gênesis 12–50",
+    tPt: "3. Abraão, Jacó e José no Egito", tEn: "3. Abraham, Jacob, and Joseph in Egypt",
+    pPt: "Deus chamou Abraão para caminhar rumo a Canaã, prometendo fazer dele uma grande nação. A promessa seguiu por Isaque e Jacó — que teve seu nome mudado para Israel e foi pai das doze tribos.\n\nVendido como escravo por seus irmãos, José manteve sua integridade no Egito, interpretou os sonhos do Faraó, salvou a região da fome como governador e trouxe toda a família de Israel para viver em Gósen.",
+    pEn: "God called Abraham to walk toward Canaan, promising to make him a great nation. The promise continued through Isaac and Jacob—renamed Israel and father of the twelve tribes.\n\nSold as a slave by his brothers, Joseph kept his integrity in Egypt, interpreted Pharaoh's dreams, saved the region from famine as governor, and brought Israel's entire family to live in Goshen." },
+  { id: 4, eraPt: "Êxodo", eraEn: "Exodus", bookId: "EXO", ch: 3, ref: "Êxodo 1 – Rute 4",
+    tPt: "4. Moisés, o Sinai e a Terra Prometida", tEn: "4. Moses, Sinai, and the Promised Land",
+    pPt: "Quatro séculos depois, escravizados no Egito, os israelitas foram libertos por Deus através de Moisés com dez pragas, a Páscoa e a abertura do Mar Vermelho. No Monte Sinai, receberam os Dez Mandamentos.\n\nApós quarenta anos no deserto, Josué liderou a conquista de Canaã começando por Jericó. Mais tarde, juízes como Débora, Gideão e Sansão defenderam o povo, enquanto a lealdade de Rute preservava a linhagem fiel.",
+    pEn: "Four centuries later, enslaved in Egypt, the Israelites were freed by God through Moses with ten plagues, Passover, and the parting of the Red Sea. At Mount Sinai, they received the Ten Commandments.\n\nAfter forty years in the wilderness, Joshua led the conquest of Canaan starting at Jericho. Later, judges like Deborah, Gideon, and Samson defended the people, while Ruth's loyalty preserved a faithful lineage." },
+  { id: 5, eraPt: "Reis", eraEn: "Kings", bookId: "1SA", ch: 17, ref: "1 Samuel 8 – Neemias 13",
+    tPt: "5. Davi, Salomão, Profetas e Exílio", tEn: "5. David, Solomon, Prophets, and Exile",
+    pPt: "Após o reinado de Saul, Deus escolheu Davi — que venceu Golias, unificou Israel e recebeu a promessa de um Reino eterno. Seu filho Salomão construiu o Templo de Jerusalém, mas depois o reino dividiu-se em Israel e Judá.\n\nApesar dos alertas de profetas como Elias e Isaías, ambos caíram na idolatria e foram levados ao exílio. Após 70 anos — época de Daniel e Ester — o rei Ciro autorizou o retorno, e Esdras e Neemias reconstruíram Jerusalém.",
+    pEn: "After Saul's reign, God chose David—who defeated Goliath, united Israel, and received the promise of an eternal Kingdom. His son Solomon built the Temple in Jerusalem, though the kingdom later split into Israel and Judah.\n\nDespite warnings from prophets like Elijah and Isaiah, both fell into idolatry and were exiled. After 70 years—the era of Daniel and Esther—King Cyrus authorized their return, and Ezra and Nehemiah rebuilt Jerusalem." },
+  { id: 6, eraPt: "Jesus", eraEn: "Jesus", bookId: "LUK", ch: 2, ref: "Lucas 1 – João 20",
+    tPt: "6. Jesus: Vida, Cruz e Ressurreição", tEn: "6. Jesus: Life, Cross, and Resurrection",
+    pPt: "Após quatrocentos anos de silêncio profético, Jesus nasceu em Belém — o Filho de Deus em forma humana. No Sermão do Monte e em Seus milagres, revelou o Reino de Deus e o amor transformador do Pai.\n\nCondenado injustamente e crucificado em Jerusalém, Jesus pagou o preço pelos pecados da humanidade e ressuscitou fisicamente no terceiro dia, vencendo a morte para sempre.",
+    pEn: "After four hundred years of prophetic silence, Jesus was born in Bethlehem—the Son of God in human flesh. Through the Sermon on the Mount and His miracles, He revealed God's Kingdom and the Father's transforming love.\n\nUnjustly sentenced and crucified in Jerusalem, Jesus paid the price for humanity's sins and rose physically on the third day, conquering death forever." },
+  { id: 7, eraPt: "Igreja", eraEn: "Church", bookId: "REV", ch: 21, ref: "Atos 1 – Apocalipse 22",
+    tPt: "7. Pentecostes, Paulo e o Novo Céu", tEn: "7. Pentecost, Paul, and the New Heaven",
+    pPt: "No Pentecostes, o Espírito Santo desceu sobre os discípulos, dando início à Igreja. Transformado na estrada de Damasco, o apóstolo Paulo levou o evangelho pelo Império Romano e escreveu cartas fundamentais para a fé.\n\nEm Apocalipse, João revela a vitória final: Jesus voltará como Rei dos reis e Deus criará um novo céu e uma nova terra, restaurando o propósito do Éden eternamente.",
+    pEn: "At Pentecost, the Holy Spirit descended upon the disciples, launching the Church. Transformed on the road to Damascus, the Apostle Paul carried the gospel across the Roman Empire and wrote foundational letters for Christian living.\n\nIn Revelation, John unveils the final triumph: Jesus will return as King of kings and God will create a new heaven and a new earth, restoring Eden's design eternally." }
+];
+
+const KIDS_STORIES = [
+  { id: 1, ico: "🌍", emojis: "🌞🌙🌊🌳🦁", stickerPt: "🌍 Criador", stickerEn: "🌍 Creator", ref: "Gênesis 1",
+    tPt: "1. Deus Cria o Mundo Lindo", tEn: "1. God Creates the Beautiful World",
+    pPt: "No começo não existia nada, só Deus! Com muito amor, Ele criou a luz, o céu azul, os mares com peixinhos, as árvores, o sol, a lua, as estrelas, todos os bichinhos e, por último, Adão e Eva para cuidarem desse jardim maravilhoso.",
+    pEn: "In the beginning there was nothing, only God! With great love, He created light, the blue sky, oceans full of fish, trees, the sun, moon, stars, all animals, and finally Adam and Eve to care for that wonderful garden.",
+    mPt: "Deus criou tudo com carinho e ama cuidar de você!", mEn: "God created everything with care and loves taking care of you!" },
+  { id: 2, ico: "🚢", emojis: "🚢🐘🦒🕊️🌈", stickerPt: "🌈 Promessa", stickerEn: "🌈 Promise", ref: "Gênesis 6–9",
+    tPt: "2. A Grande Arca de Noé", tEn: "2. Noah's Big Ark",
+    pPt: "Noé obedecia a Deus e construiu um barco gigante chamado Arca. Ele colocou um casal de cada animal lá dentro. Choveu por 40 dias, mas todos ficaram seguros. No final, Deus colocou um lindo arco-íris no céu!",
+    pEn: "Noah obeyed God and built a giant boat called the Ark. He brought two of every kind of animal inside. It rained for 40 days, yet everyone stayed safe. Afterward, God put a bright rainbow in the sky!",
+    mPt: "Obedecer a Deus sempre nos mantém protegidos.", mEn: "Obeying God always keeps us safe." },
+  { id: 3, ico: "🌊", emojis: "🧺🌊🚶‍♂️💨", stickerPt: "🌊 Milagre", stickerEn: "🌊 Miracle", ref: "Êxodo 2–14",
+    tPt: "3. Moisés e o Mar Vermelho", tEn: "3. Moses and the Red Sea",
+    pPt: "Protegido em um cestinho quando bebê, Moisés cresceu e foi chamado por Deus para libertar Seu povo. Diante do grande Mar Vermelho, Deus mandou um vento forte que abriu um caminho seco bem no meio das águas!",
+    pEn: "Protected in a basket as a baby, Moses grew up and was called by God to free His people. At the wide Red Sea, God sent a strong wind that opened a dry path right through the waters!",
+    mPt: "Para Deus nada é impossível.", mEn: "Nothing is impossible for God." },
+  { id: 4, ico: "🪨", emojis: "👦🐑🪨🛡️", stickerPt: "🪨 Coragem", stickerEn: "🪨 Courage", ref: "1 Samuel 17",
+    tPt: "4. O Pequeno Davi e Golias", tEn: "4. Little David and Goliath",
+    pPt: "O gigante Golias assustava todo mundo, mas o jovem pastor Davi confiou no Senhor. Com apenas uma funda e uma pedrinha lisa do riacho, Davi venceu o gigante com a ajuda de Deus!",
+
+    pEn: "The giant Goliath scared everyone, but young shepherd David trusted the Lord. With just a sling and a smooth stone from the brook, David defeated the giant with God's help!",
+    mPt: "Você não precisa ser grande para fazer coisas incríveis com Deus.", mEn: "You don't need to be big to do amazing things with God." },
+  { id: 5, ico: "🦁", emojis: "🙏🦁😴😇", stickerPt: "🦁 Amigo Fiel", stickerEn: "🦁 Faithful Friend", ref: "Daniel 6",
+    tPt: "5. Daniel na Cova dos Leões", tEn: "5. Daniel in the Lions' Den",
+    pPt: "Daniel orava a Deus todos os dias. Mesmo quando foi jogado na cova dos leões por orar, Deus enviou um anjo que fechou a boca dos leões a noite inteira, e Daniel saiu sem nenhum arranhão!",
+    pEn: "Daniel prayed to God every day. Even when thrown into the lions' den for praying, God sent an angel who shut the lions' mouths all night long, and Daniel came out without a scratch!",
+    mPt: "Orar todos os dias nos deixa bem pertinho de Deus.", mEn: "Praying every day keeps us close to God." },
+  { id: 6, ico: "👑", emojis: "👶⭐🍞👑❤️", stickerPt: "👑 Rei Vivo", stickerEn: "👑 Risen King", ref: "Lucas 2 – Mateus 28",
+    tPt: "6. Jesus Nasceu e Vive Para Sempre!", tEn: "6. Jesus Was Born and Lives Forever!",
+    pPt: "Jesus nasceu em Belém sob uma estrela brilhante, acalmou tempestades, multiplicou pães e peixes, morreu na cruz por amor a nós e ressuscitou no terceiro dia! Ele está vivo e é nosso melhor amigo.",
+    pEn: "Jesus was born in Bethlehem beneath a bright star, calmed storms, multiplied loaves and fish, died on the cross out of love for us, and rose on the third day! He is alive and is our best friend.",
+    mPt: "Jesus ama você e quer ser seu amigo para sempre!", mEn: "Jesus loves you and wants to be your friend forever!" }
+];
+
+
+let state = {
+  lang: localStorage.getItem("u3_lang") || "pt",
+  ptTrans: "blivre",
+  enTrans: "web",
+  fontSize: parseInt(localStorage.getItem("u3_font") || "16"),
+  dark: localStorage.getItem("u3_dark") === "1",
+  userName: localStorage.getItem("u3_name") || "",
+  slide: 0,
+  doneAdult: JSON.parse(localStorage.getItem("u3_d_ad") || "{}"),
+  doneYouth: JSON.parse(localStorage.getItem("u3_d_yt") || "{}"),
+  doneKids: JSON.parse(localStorage.getItem("u3_d_kd") || "{}"),
+  kidsStars: parseInt(localStorage.getItem("u3_k_stars") || "0"),
+  hl: JSON.parse(localStorage.getItem("u3_hl") || "{}"),
+  notes: JSON.parse(localStorage.getItem("u3_notes") || "{}"),
+  cache: JSON.parse(localStorage.getItem("u3_cache") || "{}"),
+  score: parseInt(localStorage.getItem("u3_score") || "0"),
+  record: parseInt(localStorage.getItem("u3_rec") || "0"),
+  selectedVerseKey: null,
+  selectedVerseText: "",
+  studyFilter: "all",
+  gameMode: "quiz"
+};
+
+function saveS(k, v) { localStorage.setItem("u3_" + k, typeof v === "string" ? v : JSON.stringify(v)); }
+
+function mk(tag, props, children) {
+  const node = document.createElement(tag);
+  if (props) {
+    Object.keys(props).forEach(k => {
+      if (k === "cls") node.className = props.cls;
+      else if (k === "txt") node.textContent = props.txt;
+      else if (k.startsWith("on")) node.addEventListener(k.slice(2), props[k]);
+      else node.setAttribute(k, props[k]);
+    });
+  }
+  if (children) {
+    children.forEach(c => {
+      if (typeof c === "string") node.appendChild(document.createTextNode(c));
+      else if (c) node.appendChild(c);
+    });
+  }
+  return node;
+}
+
+const PLAN_365 = (() => {
+  const chrono = ["GEN","JOB","EXO","LEV","NUM","DEU","JOS","JDG","RUT","1SA","2SA","PSA","1CH","PRO","ECC","SNG","1KI","2KI","2CH","OBA","JOL","JON","AMO","HOS","ISA","MIC","NAM","ZEP","HAB","JER","LAM","EZK","DAN","EZR","HAG","ZEC","EST","NEH","MAL","LUK","JHN","MAT","MRK","ACT","JAS","GAL","1TH","2TH","1CO","2CO","ROM","EPH","PHP","COL","PHM","1TI","TIT","1PE","2PE","2TI","HEB","JUD","1JN","2JN","3JN","REV"];
+  const all = new Array();
+  chrono.forEach(bid => { const b = BOOKS.find(x => x.id === bid); for (let ch = 1; ch <= b.c; ch++) all.push({ bookId: bid, pt: b.pt, en: b.en, ch }); });
+  const days = new Array();
+  for (let d = 1; d <= 365; d++) {
+    const s = Math.floor(((d - 1) * all.length) / 365), e = Math.floor((d * all.length) / 365), sl = all.slice(s, e);
+    const f = sl.at(0), l = sl.at(-1);
+    const refPt = f.bookId === l.bookId ? (f.ch === l.ch ? `${f.pt} ${f.ch}` : `${f.pt} ${f.ch}-${l.ch}`) : `${f.pt} ${f.ch} – ${l.pt} ${l.ch}`;
+    const refEn = f.bookId === l.bookId ? (f.ch === l.ch ? `${f.en} ${f.ch}` : `${f.en} ${f.ch}-${l.ch}`) : `${f.en} ${f.ch} – ${l.en} ${l.ch}`;
+    days.push({ dia: d, pt: refPt, en: refEn, chapters: sl });
+  }
+  return days;
+})();
+
+window.onload = () => {
+  if (state.dark) { document.body.classList.add("dark"); document.getElementById("theme-btn").textContent = "☀️"; }
+  document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
+  initSwipe();
+  setLangMode(state.lang, true);
+  renderAdult();
+  renderYouth();
+  renderKids();
+  initBookSelectors();
+  renderThemeChips();
+  selectTheme(THEMES.at(0));
+  startGame("quiz");
+  updateGameHUD();
+};
+
+function goSlide(idx) {
+  state.slide = Math.max(0, Math.min(5, idx));
+  document.getElementById("slider-track").style.transform = `translateX(-${state.slide * (100 / 6)}%)`;
+  const btns = document.querySelectorAll(".tab-btn");
+  btns.forEach((b, i) => b.classList.toggle("active", i === state.slide));
+  btns.item(state.slide).scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  document.getElementById("verse-toolbar").style.display = "none";
+  if (state.slide === 4) renderStudiesTab();
+}
+
+function initSwipe() {
+  let startX = 0, startY = 0;
+  const vp = document.getElementById("slider-viewport");
+  vp.addEventListener("touchstart", e => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+  vp.addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) goSlide(state.slide + 1);
+      else goSlide(state.slide - 1);
+    }
+  }, { passive: true });
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block";
+  setTimeout(() => t.style.display = "none", 2400);
+}
+
+function changeUserName() {
+  const novo = prompt(state.lang === "en" ? "Reader's name:" : "Nome do leitor(a):", state.userName);
+  if (novo !== null) { state.userName = novo.trim(); saveS("name", state.userName); updateHeaderName(); }
+}
+
+function updateHeaderName() {
+  const base = state.lang === "en" ? "📖 Complete Bible 3-in-1" : "📖 Bíblia Completa 3-em-1";
+  document.getElementById("app-brand").textContent = base + (state.userName ? ` (${state.userName}) ✏️` : " ✏️");
+}
+
+function setLangMode(mode, init = false) {
+  state.lang = mode; saveS("lang", mode);
+  ["pt","en","bi"].forEach(m => document.getElementById("lang-" + m).classList.toggle("active", m === mode));
+  updateHeaderName();
+  const isEn = mode === "en";
+  const tabNames = isEn ? ["🗓️ Adult 365","📘 Youth Book","🌈 Kids","📖 Bible","📝 Studies & Topics","🎮 Games"] : ["🗓️ Adulto 365","📘 Jovem Livro","🌈 Kids","📖 Bíblia","📝 Estudos & Temas","🎮 Jogos"];
+  document.querySelectorAll(".tab-btn").forEach((b, i) => b.textContent = tabNames[i]);
+  document.getElementById("t0-title").textContent = isEn ? "365-Day Chronological Plan" : "Plano Cronológico 365 Dias";
+  document.getElementById("ad-next-btn").textContent = isEn ? "▶ Next unread day" : "▶ Próximo dia não lido";
+  document.getElementById("t1-title").textContent = isEn ? "The Grand Story (Book Style)" : "A Grande História (Estilo Livro)";
+  document.getElementById("t2-title").textContent = isEn ? "🌈 Illustrated Kids Bible" : "🌈 Bíblia Kids Ilustrada";
+  document.getElementById("btn-listen-ch").textContent = isEn ? "🔊 Listen Chapter" : "🔊 Ouvir Capítulo";
+  if (!init) { renderAdult(); renderYouth(); renderKids(); initBookSelectors(); renderThemeChips(); loadBibleChapter(); startGame(state.gameMode); }
+}
+
+function toggleTheme() {
+  state.dark = !state.dark; document.body.classList.toggle("dark", state.dark); saveS("dark", state.dark ? "1" : "0");
+  document.getElementById("theme-btn").textContent = state.dark ? "☀️" : "🌙";
+}
+function changeFont(d) {
+  state.fontSize = Math.min(24, Math.max(13, state.fontSize + d)); saveS("font", String(state.fontSize));
+  document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
+}
+
+
+async function fetchChapterData(bookId, chapter, trans) {
+  const key = `${trans}_${bookId}_${chapter}`;
+  if (state.cache[key]) return state.cache[key];
+  const res = await fetch(`${BIBLE_API}${trans}/${bookId}/${chapter}`);
+  if (!res.ok) throw new Error("API limit");
+  const json = await res.json();
+  const verses = (json.verses || new Array()).map(v => ({ verse: v.verse, text: v.text.trim() }));
+  state.cache[key] = verses;
+  try { saveS("cache", state.cache); } catch (e) {}
+  return verses;
+}
+
+function renderAdult() {
+  const q = document.getElementById("ad-search").value.toLowerCase();
+  const m = parseInt(document.getElementById("ad-month").value || "0");
+  document.getElementById("ad-pct").textContent = Math.round((Object.keys(state.doneAdult).length / 365) * 100) + "%";
+  const box = document.getElementById("ad-days-list");
+  box.innerHTML = "";
+  PLAN_365.filter(d => {
+    if (m > 0 && (d.dia < (m - 1) * 30 + 1 || d.dia > (m === 12 ? 365 : m * 30))) return false;
+    return !q || String(d.dia).includes(q) || d.pt.toLowerCase().includes(q) || d.en.toLowerCase().includes(q);
+  }).forEach(d => {
+    const ok = !!state.doneAdult[d.dia];
+    const title = state.lang === "en" ? d.en : (state.lang === "bi" ? `${d.pt} / ${d.en}` : d.pt);
+    const info = mk("div", { style: "flex:1;", onclick: () => openAdultModal(d) }, [
+      mk("strong", { style: "color:var(--accent);", txt: (state.lang === "en" ? `Day ${d.dia}` : `Dia ${d.dia}`) }), " • ", mk("strong", { txt: title })
+    ]);
+    const chk = mk("div", { cls: "check-btn", txt: ok ? "✓" : "", onclick: (e) => {
+      e.stopPropagation();
+      if (state.doneAdult[d.dia]) delete state.doneAdult[d.dia]; else state.doneAdult[d.dia] = true;
+      saveS("d_ad", state.doneAdult); renderAdult();
+    }});
+    box.appendChild(mk("div", { cls: "item-card" + (ok ? " done" : "") }, [info, chk]));
+  });
+}
+
+function goNextAdultDay() { openAdultModal(PLAN_365.find(d => !state.doneAdult[d.dia]) || PLAN_365.at(0)); }
+
+async function openAdultModal(d) {
+  const isEn = state.lang === "en";
+  document.getElementById("modal-tag").textContent = isEn ? `Day ${d.dia} / 365` : `Dia ${d.dia} / 365`;
+  document.getElementById("modal-title").textContent = isEn ? d.en : d.pt;
+  const body = document.getElementById("modal-body"); body.innerHTML = ""; body.appendChild(mk("p", { txt: "..." }));
+  const foot = document.getElementById("modal-footer"); foot.innerHTML = "";
+  foot.appendChild(mk("button", { cls: "btn success full", txt: isEn ? "✓ Complete Day" : "✓ Concluir Dia", onclick: () => {
+    state.doneAdult[d.dia] = true; saveS("d_ad", state.doneAdult); renderAdult(); closeMainModal();
+  }}));
+  document.getElementById("main-modal").style.display = "flex";
+  body.innerHTML = "";
+  for (const chObj of d.chapters) {
+    try {
+      const ptV = state.lang !== "en" ? await fetchChapterData(chObj.bookId, chObj.ch, state.ptTrans) : new Array();
+      const enV = state.lang !== "pt" ? await fetchChapterData(chObj.bookId, chObj.ch, state.enTrans) : new Array();
+      body.appendChild(mk("h4", { style: "color:var(--accent); margin:10px 0 4px 0;", txt: `${isEn?chObj.en:chObj.pt} ${chObj.ch}` }));
+      for (let i = 0; i < Math.max(ptV.length, enV.length); i++) {
+        const vNum = (ptV.at(i) || enV.at(i)).verse, vKey = `${chObj.bookId}_${chObj.ch}_${vNum}`, tPt = ptV.at(i)?.text || "", tEn = enV.at(i)?.text || "";
+        const parts = [mk("span", { cls: "verse-num", txt: String(vNum) }), isEn ? tEn : tPt];
+        if (state.lang === "bi") parts.push(mk("span", { cls: "verse-en", txt: tEn }));
+        body.appendChild(mk("div", { cls: `verse-item ${state.hl[vKey] || ""}`.trim(), onclick: function() { selectVerse(vKey, this); } }, parts));
+      }
+    } catch (e) { body.appendChild(mk("p", { style: "color:#DC2626;", txt: "Offline / API limit" })); }
+  }
+}
+
+function renderYouth() {
+  document.getElementById("yt-pct").textContent = Math.round((Object.keys(state.doneYouth).length / YOUTH_CHAPTERS.length) * 100) + "%";
+  const box = document.getElementById("yt-chapters-list"); box.innerHTML = "";
+  YOUTH_CHAPTERS.forEach(c => {
+    const ok = !!state.doneYouth[c.id], isEn = state.lang === "en";
+    box.appendChild(mk("div", { cls: "item-card" + (ok ? " done" : ""), onclick: () => openYouthModal(c) }, [
+      mk("div", { style: "flex:1;" }, [
+        mk("strong", { txt: isEn ? c.tEn : c.tPt }), mk("br"),
+        mk("small", { style: "color:var(--muted);", txt: `${c.ref} ${ok ? "• ✓" : ""}` })
+      ]),
+      mk("span", { txt: "📖" })
+    ]));
+  });
+}
+
+function openYouthModal(c) {
+  const isEn = state.lang === "en";
+  document.getElementById("modal-tag").textContent = isEn ? c.eraEn : c.eraPt;
+  document.getElementById("modal-title").textContent = isEn ? c.tEn : c.tPt;
+  document.getElementById("modal-body").textContent = isEn ? c.pEn : (state.lang === "bi" ? c.pPt + "\n\n— ENGLISH —\n\n" + c.pEn : c.pPt);
+  const foot = document.getElementById("modal-footer"); foot.innerHTML = "";
+  foot.appendChild(mk("button", { cls: "btn secondary full", txt: isEn ? `📖 Open in Bible (${c.ref})` : `📖 Ver na Bíblia (${c.ref})`, onclick: () => {
+    closeMainModal(); document.getElementById("sel-book").value = c.bookId; onBookChange();
+    document.getElementById("sel-chapter").value = String(c.ch); loadBibleChapter(); goSlide(3);
+  }}));
+  foot.appendChild(mk("button", { cls: "btn success full", txt: isEn ? "✓ Complete" : "✓ Concluir", onclick: () => {
+    state.doneYouth[c.id] = true; saveS("d_yt", state.doneYouth); renderYouth(); closeMainModal();
+  }}));
+  document.getElementById("main-modal").style.display = "flex";
+}
+
+function renderKids() {
+  document.getElementById("kids-stars").textContent = "⭐ " + state.kidsStars;
+  const stGrid = document.getElementById("kids-stickers"); stGrid.innerHTML = "";
+  const list = document.getElementById("kids-stories-list"); list.innerHTML = "";
+  const isEn = state.lang === "en";
+  KIDS_STORIES.forEach(s => {
+    const ok = !!state.doneKids[s.id];
+    stGrid.appendChild(mk("div", { cls: "sticker-box" + (ok ? " ok" : ""), txt: ok ? (isEn ? s.stickerEn : s.stickerPt) : `🔒 #${s.id}` }));
+    list.appendChild(mk("div", { cls: "item-card" + (ok ? " done" : ""), onclick: () => openKidsModal(s) }, [
+      mk("div", { style: "font-size:28px;", txt: s.ico }),
+      mk("div", { style: "flex:1;" }, [mk("strong", { txt: isEn ? s.tEn : s.tPt }), mk("br"), mk("small", { style: "color:var(--muted);", txt: s.ref })])
+    ]));
+  });
+}
+
+function openKidsModal(s) {
+  const isEn = state.lang === "en";
+  document.getElementById("modal-tag").textContent = s.emojis;
+  document.getElementById("modal-title").textContent = isEn ? s.tEn : s.tPt;
+  document.getElementById("modal-body").textContent = (isEn ? s.pEn : s.pPt) + "\n\n💡 " + (isEn ? s.mEn : s.mPt);
+  const foot = document.getElementById("modal-footer"); foot.innerHTML = "";
+  foot.appendChild(mk("button", { cls: "btn secondary full", txt: isEn ? "🔊 Listen Story" : "🔊 Ouvir História", onclick: () => {
+    stopSpeech(); const u = new SpeechSynthesisUtterance(document.getElementById("modal-body").textContent);
+    u.lang = isEn ? "en-US" : "pt-BR"; speechSynthesis.speak(u);
+  }}));
+  foot.appendChild(mk("button", { cls: "btn success full", txt: isEn ? "⭐ Win Sticker" : "⭐ Ganhar Figurinha", onclick: () => {
+    if (!state.doneKids[s.id]) { state.doneKids[s.id] = true; state.kidsStars += 20; saveS("d_kd", state.doneKids); saveS("k_stars", String(state.kidsStars)); }
+    renderKids(); closeMainModal();
+  }}));
+  document.getElementById("main-modal").style.display = "flex";
+}
+
+
+function initBookSelectors() {
+  const selB = document.getElementById("sel-book");
+  const cur = selB.value || "GEN";
+  selB.innerHTML = "";
+  BOOKS.forEach(b => {
+    const label = state.lang === "en" ? b.en : (state.lang === "bi" ? `${b.pt} / ${b.en}` : b.pt);
+    selB.appendChild(mk("option", { value: b.id, txt: label }));
+  });
+  selB.value = cur;
+  onBookChange();
+}
+
+function onBookChange() {
+  const b = BOOKS.find(x => x.id === document.getElementById("sel-book").value);
+  const selC = document.getElementById("sel-chapter");
+  selC.innerHTML = "";
+  for (let i = 1; i <= b.c; i++) selC.appendChild(mk("option", { value: String(i), txt: `Cap. ${i}` }));
+  loadBibleChapter();
+}
+
+async function loadBibleChapter() {
+  const bookId = document.getElementById("sel-book").value;
+  const ch = document.getElementById("sel-chapter").value;
+  const reader = document.getElementById("bible-reader");
+  reader.innerHTML = "";
+  reader.appendChild(mk("p", { style: "color:var(--muted);", txt: "..." }));
+  try {
+    const ptV = state.lang !== "en" ? await fetchChapterData(bookId, ch, state.ptTrans) : new Array();
+    const enV = state.lang !== "pt" ? await fetchChapterData(bookId, ch, state.enTrans) : new Array();
+    const maxLen = Math.max(ptV.length, enV.length);
+    const selV = document.getElementById("sel-verse");
+    selV.innerHTML = "";
+    for (let i = 1; i <= maxLen; i++) selV.appendChild(mk("option", { value: String(i), txt: `v. ${i}` }));
+    reader.innerHTML = "";
+    for (let i = 0; i < maxLen; i++) {
+      const vNum = (ptV.at(i) || enV.at(i)).verse;
+      const vKey = `${bookId}_${ch}_${vNum}`;
+      const tPt = ptV.at(i)?.text || "", tEn = enV.at(i)?.text || "";
+      const parts = [mk("span", { cls: "verse-num", txt: String(vNum) }), state.lang === "en" ? tEn : tPt];
+      if (state.lang === "bi") parts.push(mk("span", { cls: "verse-en", txt: tEn }));
+      if (state.notes[vKey]) parts.push(mk("span", { cls: "note-badge", txt: `📝 ${state.notes[vKey]}` }));
+      reader.appendChild(mk("div", { cls: `verse-item ${state.hl[vKey] || ""}`.trim(), id: `v-${vNum}`, onclick: function() { selectVerse(vKey, this); } }, parts));
+    }
+  } catch (e) { reader.innerHTML = ""; reader.appendChild(mk("p", { style: "color:#DC2626;", txt: "Offline / API limit." })); }
+}
+
+function scrollToVerse() {
+  const el = document.getElementById("v-" + document.getElementById("sel-verse").value);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+document.addEventListener("click", e => {
+  const tb = document.getElementById("verse-toolbar");
+  if (tb && tb.style.display !== "none" && !e.target.closest(".verse-item") && !e.target.closest("#verse-toolbar")) {
+    tb.style.display = "none";
+    document.querySelectorAll(".verse-item.selected").forEach(x => x.classList.remove("selected"));
+    state.selectedVerseKey = null;
+  }
+});
+
+function selectVerse(vKey, el) {
+  document.querySelectorAll(".verse-item.selected").forEach(x => x.classList.remove("selected"));
+  el.classList.add("selected");
+  state.selectedVerseKey = vKey; state.selectedVerseText = el.innerText;
+  document.getElementById("verse-toolbar").style.display = "flex";
+}
+
+function applyHighlight(c) {
+  if (!state.selectedVerseKey) return;
+  if (c) state.hl[state.selectedVerseKey] = c; else delete state.hl[state.selectedVerseKey];
+  saveS("hl", state.hl); loadBibleChapter(); document.getElementById("verse-toolbar").style.display = "none";
+}
+
+function addVerseNote() {
+  if (!state.selectedVerseKey) return;
+  const txt = prompt(state.lang === "en" ? "Note:" : "Anotação:", state.notes[state.selectedVerseKey] || "");
+  if (txt !== null) { if (txt.trim()) state.notes[state.selectedVerseKey] = txt.trim(); else delete state.notes[state.selectedVerseKey]; saveS("notes", state.notes); loadBibleChapter(); }
+}
+
+async function lookupWord() {
+  const w = prompt(state.lang === "en" ? "Word:" : "Palavra:"); if (!w) return;
+  try {
+    const r = await fetch((state.lang === "en" ? DICT_EN_API : DICT_PT_API) + encodeURIComponent(w.trim().toLowerCase()));
+    const d = await r.json();
+    alert(state.lang === "en" ? d.at(0).meanings.at(0).definitions.at(0).definition : (d.at(0)?.xml || "").replace(new RegExp("<[^>]+>", "g"), " ").slice(0, 300));
+  } catch (e) { alert("Offline"); }
+}
+
+function shareSelectedVerse() { if (state.selectedVerseText) { navigator.clipboard.writeText(state.selectedVerseText); showToast("OK!"); } }
+function speakChapter() { stopSpeech(); const u = new SpeechSynthesisUtterance(document.getElementById("bible-reader").innerText); u.lang = state.lang === "en" ? "en-US" : "pt-BR"; speechSynthesis.speak(u); }
+function stopSpeech() { speechSynthesis.cancel(); }
+
+function renderThemeChips() {
+  const box = document.getElementById("theme-chips"); box.innerHTML = "";
+  THEMES.forEach(t => box.appendChild(mk("button", { cls: "chip", txt: state.lang === "en" ? t.en : t.pt, onclick: () => selectTheme(t) })));
+}
+
+async function selectTheme(theme) {
+  const box = document.getElementById("theme-verses"); box.innerHTML = "";
+  for (const ref of theme.refs) {
+    const b = BOOKS.find(x => x.id === ref.b), vKey = `${ref.b}_${ref.c}_${ref.v}`;
+    try {
+      const ptV = state.lang !== "en" ? await fetchChapterData(ref.b, ref.c, state.ptTrans) : new Array();
+      const enV = state.lang !== "pt" ? await fetchChapterData(ref.b, ref.c, state.enTrans) : new Array();
+      box.appendChild(mk("div", { cls: "item-card", onclick: function() { selectVerse(vKey, this); } }, [
+        mk("div", {}, [mk("strong", { txt: `${state.lang==="en"?b.en:b.pt} ${ref.c}:${ref.v}` }), mk("br"), mk("span", { txt: state.lang === "en" ? (enV.find(x=>x.verse===ref.v)?.text||"") : (ptV.find(x=>x.verse===ref.v)?.text||"") })])
+      ]));
+    } catch (e) {}
+  }
+}
+
+function setStudyFilter(f, btn) { state.studyFilter = f; btn.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active")); btn.classList.add("active"); renderStudiesTab(); }
+
+function renderStudiesTab() {
+  const box = document.getElementById("all-notes-box"); box.innerHTML = "";
+  const keys = Array.from(new Set([...Object.keys(state.hl), ...Object.keys(state.notes)])).filter(k => state.studyFilter === "all" ? true : (state.studyFilter === "notes" ? !!state.notes[k] : state.hl[k] === state.studyFilter));
+  if (!keys.length) { box.appendChild(mk("p", { style: "color:var(--muted);", txt: "..." })); return; }
+  keys.forEach(k => {
+    const [bId, ch, v] = k.split("_"), bObj = BOOKS.find(x => x.id === bId);
+    box.appendChild(mk("div", { cls: `item-card ${state.hl[k] || ""}`.trim(), onclick: () => {
+      document.getElementById("sel-book").value = bId; onBookChange(); document.getElementById("sel-chapter").value = ch;
+      loadBibleChapter().then(() => { document.getElementById("sel-verse").value = v; scrollToVerse(); }); goSlide(3);
+    }}, [
+      mk("div", { style: "flex:1;" }, [mk("strong", { txt: `${state.lang==="en"?bObj.en:bObj.pt} ${ch}:${v}` }), mk("br"), mk("small", { txt: state.notes[k] || "🎨" })]),
+      mk("button", { cls: "icon-btn", txt: "🗑️", onclick: e => { e.stopPropagation(); delete state.notes[k]; delete state.hl[k]; saveS("notes", state.notes); saveS("hl", state.hl); renderStudiesTab(); loadBibleChapter(); } })
+    ]));
+  });
+}
+
+let currentOrderItems = new Array(), currentOrderCorrect = new Array();
+function updateGameHUD() { document.getElementById("game-score").textContent = state.score; document.getElementById("game-record").textContent = state.record; }
+function addPoints(p) { state.score += p; if (state.score > state.record) state.record = state.score; saveS("score", String(state.score)); saveS("rec", String(state.record)); updateGameHUD(); }
+
+function startGame(mode, btn) {
+  state.gameMode = mode || state.gameMode;
+  if (btn) { btn.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active")); btn.classList.add("active"); }
+  const gData = state.lang === "en" ? GAMES_EN : GAMES_PT;
+  document.querySelectorAll("#game-mode-chips .chip").forEach((c, i) => { if (gData.tabs[i]) c.textContent = gData.tabs[i]; });
+  const arena = document.getElementById("game-arena"); arena.innerHTML = "";
+  if (["quiz","who","fill","book"].includes(state.gameMode)) {
+    const item = gData[state.gameMode].at(Math.floor(Math.random() * gData[state.gameMode].length));
+    arena.appendChild(mk("h3", { txt: item.q }));
+    item.opts.forEach((o, i) => arena.appendChild(mk("button", { cls: "quiz-opt", txt: o, onclick: function() {
+      arena.querySelectorAll(".quiz-opt").forEach(b => b.disabled = true);
+      if (i === item.ans) { this.classList.add("correct"); addPoints(10); showToast(gData.winMsg); } else { this.classList.add("wrong"); showToast(gData.loseMsg); }
+      setTimeout(() => startGame(state.gameMode), 1200);
+    }})));
+  } else {
+    const item = gData.order.at(Math.floor(Math.random() * gData.order.length));
+    currentOrderCorrect = [...item.items]; currentOrderItems = [...currentOrderCorrect].sort(() => Math.random() - 0.5);
+    renderOrderGame(item.title);
+  }
+}
+
+
+function renderOrderGame(title) {
+  const gData = state.lang === "en" ? GAMES_EN : GAMES_PT;
+  const arena = document.getElementById("game-arena");
+  arena.innerHTML = "";
+  arena.appendChild(mk("h3", { txt: title }));
+  currentOrderItems.forEach((txt, idx) => {
+    arena.appendChild(mk("div", { cls: "item-card" }, [
+      mk("span", { txt: `${idx + 1}. ${txt}` }),
+      mk("div", {}, [
+        mk("button", { cls: "icon-btn", txt: "▲", onclick: () => { if (idx > 0) { [currentOrderItems[idx], currentOrderItems[idx-1]] = [currentOrderItems[idx-1], currentOrderItems[idx]]; renderOrderGame(title); } } }),
+        " ",
+        mk("button", { cls: "icon-btn", txt: "▼", onclick: () => { if (idx < currentOrderItems.length - 1) { [currentOrderItems[idx], currentOrderItems[idx+1]] = [currentOrderItems[idx+1], currentOrderItems[idx]]; renderOrderGame(title); } } })
+      ])
+    ]));
+  });
+  arena.appendChild(mk("button", { cls: "btn success full", txt: gData.btnCheck, onclick: () => {
+    if (JSON.stringify(currentOrderItems) === JSON.stringify(currentOrderCorrect)) {
+      addPoints(25);
+      showToast(gData.winOrder);
+      setTimeout(() => startGame("order"), 1200);
+    } else {
+      showToast(gData.loseOrder);
+    }
+  }}));
+}
+
+function closeMainModal() {
+  stopSpeech();
+  document.getElementById("main-modal").style.display = "none";
+}
+</script></body></html>
