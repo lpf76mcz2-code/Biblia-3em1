@@ -1311,6 +1311,8 @@ function exportBackup() {
       wordHl: state.wordHl,
       savedDict: state.savedDict,
       stickies: state.stickies,
+      studyCats: JSON.parse(localStorage.getItem('u6_study_cats') || '{}'),
+      customCats: JSON.parse(localStorage.getItem('u6_custom_cats') || '[]'),
       stickyTrash: state.stickyTrash,
       score: state.score,
       record: state.record
@@ -1361,6 +1363,8 @@ function importBackup(event) {
       if (d.wordHl) { state.wordHl = d.wordHl; saveS("whl", state.wordHl); }
       if (Array.isArray(d.savedDict)) { state.savedDict = d.savedDict; saveS("dict", state.savedDict); }
       if (Array.isArray(d.stickyTrash)) { state.stickyTrash = d.stickyTrash; saveS("sticky_trash", state.stickyTrash); }
+      if (d.studyCats && typeof d.studyCats === "object") localStorage.setItem("u6_study_cats", JSON.stringify(d.studyCats));
+      if (Array.isArray(d.customCats)) localStorage.setItem("u6_custom_cats", JSON.stringify(d.customCats));
       if (Array.isArray(d.stickies)) { state.stickies = d.stickies; saveS("stickies", state.stickies); renderStickies(); }
       if (typeof d.score === "number") { state.score = d.score; saveS("score", String(state.score)); }
       if (typeof d.record === "number") { state.record = d.record; saveS("rec", String(state.record)); }
@@ -2692,4 +2696,431 @@ body[data-paper="amber-dark"] .modal-box .note-badge { background:#2A241D !impor
 })();
 </script>
 <!-- /TOOLBAR_V2 -->
+
+<!-- MYBIBLE_FEATURES -->
+<style>
+body.opt-hide-nums .verse-num { display: none !important; }
+body.opt-continuous .verse-item { display: inline !important; padding: 2px 3px !important; margin: 0 !important; border: none !important; line-height: 1.9 !important; }
+body.opt-continuous .verse-en { display: inline !important; border-left: none !important; padding-left: 4px !important; }
+body.opt-hide-hl .hl-yellow,
+body.opt-hide-hl .hl-green,
+body.opt-hide-hl .hl-blue,
+body.opt-hide-hl .hl-pink { background: transparent !important; }
+body.opt-hide-notes .note-badge { display: none !important; }
+body.opt-hide-en .verse-en { display: none !important; }
+
+#mb-quick-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+#mb-display-panel {
+  display: none;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.mb-chk-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 13px; font-weight: 700; cursor: pointer; }
+.mb-chk-row input { width: auto !important; margin: 0 !important; }
+#mb-split-box {
+  display: none;
+  margin-top: 12px;
+  border-top: 3px solid var(--accent);
+  padding-top: 10px;
+}
+#mb-split-controls { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; margin-bottom: 8px; }
+#mb-split-reader {
+  max-height: 38vh;
+  overflow-y: auto;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: var(--font-size);
+  line-height: 1.75;
+}
+</style>
+<script>
+(function() {
+  var opts = JSON.parse(localStorage.getItem("u6_mb_opts") || "{}");
+  var defs = { nums: true, continuous: false, hl: true, notes: true, en: true };
+  Object.keys(defs).forEach(function(k) {
+    if (typeof opts[k] !== "boolean") opts[k] = defs[k];
+  });
+
+  function applyDisplayOpts() {
+    document.body.classList.toggle("opt-hide-nums", !opts.nums);
+    document.body.classList.toggle("opt-continuous", !!opts.continuous);
+    document.body.classList.toggle("opt-hide-hl", !opts.hl);
+    document.body.classList.toggle("opt-hide-notes", !opts.notes);
+    document.body.classList.toggle("opt-hide-en", !opts.en);
+    localStorage.setItem("u6_mb_opts", JSON.stringify(opts));
+  }
+  applyDisplayOpts();
+
+  var reader = document.getElementById("bible-reader");
+  if (!reader || !reader.parentNode) return;
+
+  var quickBar = document.createElement("div");
+  quickBar.id = "mb-quick-bar";
+
+  var btnMostrar = document.createElement("button");
+  btnMostrar.type = "button";
+  btnMostrar.className = "icon-btn";
+  btnMostrar.textContent = "Mostrar";
+
+  var btnSplit = document.createElement("button");
+  btnSplit.type = "button";
+  btnSplit.className = "icon-btn";
+  btnSplit.textContent = "Dividir tela";
+
+  var btnRand = document.createElement("button");
+  btnRand.type = "button";
+  btnRand.className = "icon-btn";
+  btnRand.textContent = "Aleatorio";
+
+  quickBar.appendChild(btnMostrar);
+  quickBar.appendChild(btnSplit);
+  quickBar.appendChild(btnRand);
+
+  var panel = document.createElement("div");
+  panel.id = "mb-display-panel";
+  [
+    ["nums", "Numeracao dos versiculos"],
+    ["continuous", "Texto continuo (estilo livro)"],
+    ["hl", "Mostrar grifos / realces"],
+    ["notes", "Mostrar notas"],
+    ["en", "Mostrar linha em ingles (PT+EN)"]
+  ].forEach(function(par) {
+    var lab = document.createElement("label");
+    lab.className = "mb-chk-row";
+    var cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = opts[par[0]];
+    cb.addEventListener("change", function() {
+      opts[par[0]] = cb.checked;
+      applyDisplayOpts();
+    });
+    lab.appendChild(cb);
+    lab.appendChild(document.createTextNode(par[1]));
+    panel.appendChild(lab);
+  });
+
+  btnMostrar.addEventListener("click", function() {
+    panel.style.display = panel.style.display === "block" ? "none" : "block";
+  });
+
+  btnRand.addEventListener("click", function() {
+    if (typeof BOOKS === "undefined" || !BOOKS.length) return;
+    var b = BOOKS[Math.floor(Math.random() * BOOKS.length)];
+    var ch = 1 + Math.floor(Math.random() * b.c);
+    var sb = document.getElementById("sel-book");
+    if (sb) sb.value = b.id;
+    if (typeof onBookChange === "function") onBookChange();
+    var sc = document.getElementById("sel-chapter");
+    if (sc) sc.value = String(ch);
+    if (typeof loadBibleChapter === "function") loadBibleChapter();
+    if (typeof showToast === "function") showToast((state.lang === "en" ? b.en : b.pt) + " " + ch);
+  });
+
+  var splitBox = document.createElement("div");
+  splitBox.id = "mb-split-box";
+  var splitCtrl = document.createElement("div");
+  splitCtrl.id = "mb-split-controls";
+  var spBook = document.createElement("select");
+  var spCh = document.createElement("select");
+  var spReader = document.createElement("div");
+  spReader.id = "mb-split-reader";
+  spReader.textContent = "Selecione um livro e capitulo para comparar.";
+
+  if (typeof BOOKS !== "undefined") {
+    BOOKS.forEach(function(b) {
+      var o = document.createElement("option");
+      o.value = b.id;
+      o.textContent = b.pt + " / " + b.en;
+      spBook.appendChild(o);
+    });
+    spBook.value = "PSA";
+  }
+
+  function fillSplitChapters() {
+    spCh.innerHTML = "";
+    var b = (typeof BOOKS !== "undefined") ? BOOKS.find(function(x) { return x.id === spBook.value; }) : null;
+    var total = b ? b.c : 1;
+    for (var i = 1; i <= total; i++) {
+      var o = document.createElement("option");
+      o.value = String(i);
+      o.textContent = "Cap. " + i;
+      spCh.appendChild(o);
+    }
+    if (spBook.value === "PSA" && total >= 23) spCh.value = "23";
+  }
+
+  async function loadSplitChapter() {
+    if (typeof fetchChapterData !== "function" || typeof state === "undefined") return;
+    spReader.textContent = "...";
+    try {
+      var tr = state.lang === "en" ? state.enTrans : state.ptTrans;
+      var vs = await fetchChapterData(spBook.value, spCh.value, tr);
+      spReader.innerHTML = "";
+      vs.forEach(function(v) {
+        var line = document.createElement("div");
+        line.style.marginBottom = "4px";
+        line.textContent = v.verse + " " + v.text;
+        spReader.appendChild(line);
+      });
+    } catch (e) {
+      spReader.textContent = "Capitulo indisponivel offline.";
+    }
+  }
+
+  spBook.addEventListener("change", function() {
+    fillSplitChapters();
+    loadSplitChapter();
+  });
+  spCh.addEventListener("change", loadSplitChapter);
+  fillSplitChapters();
+
+  splitCtrl.appendChild(spBook);
+  splitCtrl.appendChild(spCh);
+  splitBox.appendChild(splitCtrl);
+  splitBox.appendChild(spReader);
+
+  btnSplit.addEventListener("click", function() {
+    var open = splitBox.style.display === "block";
+    splitBox.style.display = open ? "none" : "block";
+    btnSplit.textContent = open ? "Dividir tela" : "Fechar divisao";
+    if (!open) loadSplitChapter();
+  });
+
+  reader.parentNode.insertBefore(quickBar, reader);
+  reader.parentNode.insertBefore(panel, reader);
+  reader.parentNode.insertBefore(splitBox, reader.nextSibling);
+
+  var tb2 = document.getElementById("verse-toolbar-v2");
+  if (tb2 && tb2.firstChild && !document.getElementById("mb-compare-btn")) {
+    var cmpBtn = document.createElement("button");
+    cmpBtn.type = "button";
+    cmpBtn.id = "mb-compare-btn";
+    cmpBtn.className = "icon-btn";
+    cmpBtn.textContent = "Comparar";
+    cmpBtn.addEventListener("click", async function() {
+      if (typeof state === "undefined" || !state.selectedVerseKey || typeof fetchChapterData !== "function") return;
+      var segs = state.selectedVerseKey.split("_");
+      if (segs.length < 3 || segs[0] === "YOUTH" || segs[0] === "KIDS") return;
+      try {
+        var ptList = await fetchChapterData(segs[0], segs[1], state.ptTrans);
+        var enList = await fetchChapterData(segs[0], segs[1], state.enTrans);
+        var vNum = parseInt(segs[2], 10);
+        var ptV = (ptList.find(function(x) { return x.verse === vNum; }) || {}).text || "";
+        var enV = (enList.find(function(x) { return x.verse === vNum; }) || {}).text || "";
+        alert(segs[0] + " " + segs[1] + ":" + vNum + "\n\n[PT] " + ptV + "\n\n[EN] " + enV);
+      } catch (e) {
+        if (typeof showToast === "function") showToast("Conecte para comparar traducoes.");
+      }
+    });
+    tb2.firstChild.appendChild(cmpBtn);
+  }
+})();
+</script>
+<!-- /MYBIBLE_FEATURES -->
+
+<!-- STUDY_CATS -->
+<style>
+#cat-filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px 0; align-items: center; }
+.cat-pill { display: inline-flex; align-items: center; gap: 5px; border: none; border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 800; color: #0F172A; background: #E2E8F0; cursor: pointer; }
+.cat-pill.active { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cat-badge-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+.cat-tag { display: inline-block; border: none; border-radius: 8px; padding: 3px 9px; font-size: 11px; font-weight: 900; color: #0F172A; cursor: pointer; }
+</style>
+<script>
+(function() {
+  var DEFAULT_CATS = [
+    { name: "Sentido da vida", color: "#86EFAC" },
+    { name: "Batismo", color: "#93C5FD" },
+    { name: "Oracao", color: "#FDE047" },
+    { name: "Familia", color: "#F9A8D4" },
+    { name: "Promessas", color: "#FDBA74" }
+  ];
+  var PALETTE = ["#A7F3D0", "#BFDBFE", "#FEF08A", "#FBCFE8", "#FED7AA", "#DDD6FE"];
+  var activeCat = "all";
+
+  function getJson(k, fb) {
+    try {
+      var v = JSON.parse(localStorage.getItem(k) || "null");
+      return v !== null ? v : fb;
+    } catch (e) { return fb; }
+  }
+  function getAllCats() {
+    var custom = getJson("u6_custom_cats", []);
+    return DEFAULT_CATS.concat(Array.isArray(custom) ? custom : []);
+  }
+  function findColor(name) {
+    var hit = getAllCats().find(function(c) { return c.name.toLowerCase() === String(name).toLowerCase(); });
+    return hit ? hit.color : "#CBD5E1";
+  }
+  function chooseCategory(vKey) {
+    if (!vKey) return;
+    var cats = getAllCats();
+    var map = getJson("u6_study_cats", {});
+    var menu = cats.map(function(c, i) { return (i + 1) + ". " + c.name; }).join("\n");
+    var ans = prompt("Numero da etiqueta ou novo nome (vazio remove):\n" + menu, map[vKey] || "");
+    if (ans === null) return;
+    var trimmed = ans.trim();
+    if (!trimmed) {
+      delete map[vKey];
+      localStorage.setItem("u6_study_cats", JSON.stringify(map));
+      decorateStudies();
+      return;
+    }
+    var chosen = trimmed;
+    var num = parseInt(trimmed, 10);
+    if (String(num) === trimmed && num >= 1 && num <= cats.length) {
+      chosen = cats[num - 1].name;
+    } else if (!cats.some(function(c) { return c.name.toLowerCase() === trimmed.toLowerCase(); })) {
+      var custom = getJson("u6_custom_cats", []);
+      custom.push({ name: trimmed, color: PALETTE[custom.length % PALETTE.length] });
+      localStorage.setItem("u6_custom_cats", JSON.stringify(custom));
+    }
+    map[vKey] = chosen;
+    localStorage.setItem("u6_study_cats", JSON.stringify(map));
+    renderCatFilterBar();
+    decorateStudies();
+    if (typeof showToast === "function") showToast("Etiqueta: " + chosen);
+  }
+
+
+  function getOrderedKeys() {
+    var hlA = (typeof state !== "undefined" && state.hl) || {};
+    var hlB = (typeof state !== "undefined" && !state.syncAdultBible && state.hlAdult) || {};
+    var ntA = (typeof state !== "undefined" && state.notes) || {};
+    var ntB = (typeof state !== "undefined" && !state.syncAdultBible && state.notesAdult) || {};
+    var allHl = Object.assign({}, hlA, hlB);
+    var allNt = Object.assign({}, ntA, ntB);
+    var qEl = document.getElementById("study-search");
+    var q = qEl ? qEl.value.toLowerCase().trim() : "";
+    var f = (typeof state !== "undefined" && state.studyFilter) ? state.studyFilter : "all";
+    return Array.from(new Set(Object.keys(allHl).concat(Object.keys(allNt)))).filter(function(k) {
+      var passColor = f === "all" ? true : (f === "notes" ? !!allNt[k] : allHl[k] === f);
+      if (!passColor) return false;
+      if (!q) return true;
+      return k.toLowerCase().includes(q) || (allNt[k] || "").toLowerCase().includes(q);
+    });
+  }
+
+  function addPill(bar, label, bg, isActive, onClick) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "cat-pill" + (isActive ? " active" : "");
+    b.style.background = bg;
+    b.textContent = label;
+    b.onclick = onClick;
+    bar.appendChild(b);
+  }
+
+  function renderCatFilterBar() {
+    var filters = document.getElementById("study-filters");
+    if (!filters || !filters.parentNode) return;
+    var bar = document.getElementById("cat-filter-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "cat-filter-bar";
+      filters.parentNode.insertBefore(bar, filters.nextSibling);
+    }
+    bar.innerHTML = "";
+    addPill(bar, "Todas etiquetas", "#E2E8F0", activeCat === "all", function() {
+      activeCat = "all";
+      renderCatFilterBar();
+      decorateStudies();
+    });
+    addPill(bar, "Sem categoria", "#FEF08A", activeCat === "__none__", function() {
+      activeCat = "__none__";
+      renderCatFilterBar();
+      decorateStudies();
+    });
+    getAllCats().forEach(function(cat) {
+      addPill(bar, cat.name, cat.color, activeCat === cat.name, function() {
+        activeCat = cat.name;
+        renderCatFilterBar();
+        decorateStudies();
+      });
+    });
+    var addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "icon-btn";
+    addBtn.textContent = "+ Etiqueta";
+    addBtn.onclick = function() {
+      var nome = prompt("Nome da nova etiqueta:", "");
+      if (!nome || !nome.trim()) return;
+      var clean = nome.trim();
+      if (!getAllCats().some(function(c) { return c.name.toLowerCase() === clean.toLowerCase(); })) {
+        var custom = getJson("u6_custom_cats", []);
+        custom.push({ name: clean, color: PALETTE[custom.length % PALETTE.length] });
+        localStorage.setItem("u6_custom_cats", JSON.stringify(custom));
+      }
+      renderCatFilterBar();
+    };
+    bar.appendChild(addBtn);
+  }
+
+  function decorateStudies() {
+    var box = document.getElementById("all-notes-box");
+    if (!box) return;
+    var cards = Array.from(box.children).filter(function(el) {
+      return el.classList && el.classList.contains("item-card");
+    });
+    var keys = getOrderedKeys();
+    var map = getJson("u6_study_cats", {});
+    cards.forEach(function(card, idx) {
+      var k = card.getAttribute("data-study-key") || keys[idx] || "";
+      if (k) card.setAttribute("data-study-key", k);
+      var oldRow = card.querySelector(".cat-badge-row");
+      if (oldRow) oldRow.remove();
+      var catName = k ? (map[k] || "") : "";
+      var row = document.createElement("div");
+      row.className = "cat-badge-row";
+      var badge = document.createElement("button");
+      badge.type = "button";
+      badge.className = "cat-tag";
+      badge.style.background = catName ? findColor(catName) : "#FEF08A";
+      badge.textContent = catName || "Nenhuma categoria";
+      badge.onclick = function(ev) {
+        ev.stopPropagation();
+        chooseCategory(k);
+      };
+      row.appendChild(badge);
+      card.insertBefore(row, card.firstChild);
+      var show = activeCat === "all" ? true : (activeCat === "__none__" ? !catName : catName === activeCat);
+      card.style.display = show ? "flex" : "none";
+    });
+  }
+
+  if (typeof window.renderStudiesTab === "function") {
+    var origRender = window.renderStudiesTab;
+    window.renderStudiesTab = function() {
+      var res = origRender.apply(this, arguments);
+      renderCatFilterBar();
+      decorateStudies();
+      return res;
+    };
+  }
+
+  var tb2 = document.getElementById("verse-toolbar-v2");
+  if (tb2 && tb2.firstChild && !document.getElementById("btn-cat-tb")) {
+    var catBtn = document.createElement("button");
+    catBtn.type = "button";
+    catBtn.id = "btn-cat-tb";
+    catBtn.className = "icon-btn";
+    catBtn.textContent = "Etiqueta";
+    catBtn.addEventListener("click", function() {
+      if (typeof state !== "undefined" && state.selectedVerseKey) {
+        chooseCategory(state.selectedVerseKey);
+      }
+    });
+    tb2.firstChild.appendChild(catBtn);
+  }
+
+  renderCatFilterBar();
+  decorateStudies();
+})();
+</script>
+<!-- /STUDY_CATS -->
 </body></html>
