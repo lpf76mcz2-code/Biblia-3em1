@@ -2900,27 +2900,36 @@ body.opt-hide-en .verse-en { display: none !important; }
 </script>
 <!-- /STUDY_CATS -->
 
+
+
 <!-- TOOLBAR_DEFINITIVA -->
 <style>
 #verse-toolbar, #verse-toolbar-v2 { display: none !important; }
 #float-bar-final {
   position: fixed !important;
-  bottom: 16px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
+  bottom: 14px !important;
+  left: 10px !important;
+  right: 10px !important;
+  margin: 0 auto !important;
+  max-width: 520px !important;
+  box-sizing: border-box !important;
   background: var(--card) !important;
   color: var(--text) !important;
   border: 2px solid var(--accent) !important;
   border-radius: 14px !important;
-  padding: 10px 12px !important;
+  padding: 10px !important;
   display: none;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
+  z-index: 50000 !important;
+}
+#float-bar-final .fb-row {
+  display: flex;
   gap: 6px;
   align-items: center;
   flex-wrap: wrap;
-  max-width: 95vw !important;
-  width: max-content !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
-  z-index: 50000 !important;
+  width: 100%;
 }
 </style>
 <script>
@@ -2930,12 +2939,17 @@ body.opt-hide-en .verse-en { display: none !important; }
 
   var bar = document.createElement("div");
   bar.id = "float-bar-final";
+
   var verseRow = document.createElement("div");
-  verseRow.style.cssText = "display:none; gap:6px; align-items:center; flex-wrap:wrap;";
+  verseRow.className = "fb-row";
+  verseRow.style.display = "none";
+
   var wordRow = document.createElement("div");
-  wordRow.style.cssText = "display:none; gap:6px; align-items:center; flex-wrap:wrap;";
+  wordRow.className = "fb-row";
+  wordRow.style.display = "none";
+
   var wordTitle = document.createElement("strong");
-  wordTitle.style.cssText = "color:var(--accent); font-size:13px;";
+  wordTitle.style.cssText = "color:var(--accent); font-size:13px; margin-right:2px;";
   wordRow.appendChild(wordTitle);
 
   var cores = [
@@ -2997,14 +3011,12 @@ body.opt-hide-en .verse-en { display: none !important; }
     if (typeof sendSelectionToSticky === "function") sendSelectionToSticky();
     fechar();
   }));
-
-
   verseRow.appendChild(mkBtn("Etiqueta", function() {
     var k = (typeof state !== "undefined") ? state.selectedVerseKey : "";
     if (!k) return;
     var map = {};
     try { map = JSON.parse(localStorage.getItem("u6_study_cats") || "{}"); } catch (e) {}
-    var val = prompt("Etiqueta para este trecho (vazio remove):", map[k] || "");
+    var val = prompt("Etiqueta (vazio remove):", map[k] || "");
     if (val === null) return;
     if (val.trim()) map[k] = val.trim();
     else delete map[k];
@@ -3114,13 +3126,6 @@ body.opt-hide-en .verse-en { display: none !important; }
 
     var num = e.target && e.target.closest ? e.target.closest(".verse-num") : null;
     if (num) {
-      e.stopPropagation();
-      var item = num.closest(".verse-item");
-      if (item) {
-        document.querySelectorAll(".verse-item.selected").forEach(function(x) { x.classList.remove("selected"); });
-        item.classList.add("selected");
-        if (typeof state !== "undefined") state.selectedVerseText = item.innerText || "";
-      }
       verseRow.style.display = "flex";
       wordRow.style.display = "none";
       bar.style.display = "flex";
@@ -3129,10 +3134,8 @@ body.opt-hide-en .verse-en { display: none !important; }
 
     var word = e.target && e.target.closest ? e.target.closest(".v-word") : null;
     if (word) {
-      e.stopPropagation();
       var clean = (word.textContent || "").replace(/[.,;:!?()"“”'—]/g, "").trim();
-      if (typeof state !== "undefined" && clean) state.selectedWord = clean;
-      wordTitle.textContent = "\"" + clean + "\"";
+      wordTitle.textContent = "\"" + (clean || (typeof state !== "undefined" ? state.selectedWord : "")) + "\"";
       verseRow.style.display = "none";
       wordRow.style.display = "flex";
       bar.style.display = "flex";
@@ -3140,7 +3143,7 @@ body.opt-hide-en .verse-en { display: none !important; }
     }
 
     fechar();
-  }, true);
+  }, false);
 })();
 </script>
 <!-- /TOOLBAR_DEFINITIVA -->
