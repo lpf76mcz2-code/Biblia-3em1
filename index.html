@@ -137,7 +137,11 @@ body[data-paper="amber-dark"] #stickies-panel input,
 body[data-paper="amber-dark"] #stickies-panel textarea { background:#2A241D !important; color:#F2E3C6 !important; border-color:#3A3228 !important; }
 </style>
 <!-- /PAPER_STICKIES -->
-<style id="fix-modal-z">.modal-backdrop{z-index:200!important;}#stickies-panel{z-index:10!important;}</style></head><body>
+<style id="fix-modal-z">.modal-backdrop{z-index:200!important;}#stickies-panel{z-index:10!important;}</style><meta name="theme-color" content="#4F46E5" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+</head><body>
 <div id="toast" class="toast"></div>
 <div id="sticky-undo-bar" class="undo-bar"><span id="sticky-undo-msg">Notinha apagada</span><button type="button" id="sticky-undo-btn" onclick="undoDeleteSticky()">Desfazer</button></div>
 <button id="back-jump-btn" class="back-pill" onclick="returnFromJump()">Voltar</button>
@@ -2458,4 +2462,6 @@ body[data-paper="amber-dark"] .modal-box .note-badge { background:#2A241D !impor
 })();
 </script>
 <!-- /JUMP_FIX -->
+
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js");});}</script>
 </body></html>
