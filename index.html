@@ -2941,6 +2941,7 @@ body.opt-hide-en .verse-en { display: none !important; }
 </style>
 <script>
 (function() {
+try {
   var bar = document.createElement("div");
   bar.id = "app-float-bar";
 
@@ -2961,8 +2962,10 @@ body.opt-hide-en .verse-en { display: none !important; }
     ["hl-pink", "#F9A8D4"]
   ];
 
-  function hideBar() {
-    bar.style.display = "none";
+  var lastOpenAt = 0;
+  function hideBar(force) {
+    if (!force && Date.now() - lastOpenAt < 150) return;
+    bar.style.setProperty("display", "none", "important");
     document.querySelectorAll(".verse-item.selected").forEach(function(el) { el.classList.remove("selected"); });
     document.querySelectorAll(".v-word.word-selected").forEach(function(el) { el.classList.remove("word-selected"); });
   }
@@ -3059,7 +3062,7 @@ body.opt-hide-en .verse-en { display: none !important; }
   addBtn(vRow, "SMS", function() {
     if (typeof shareVia === "function" && typeof state !== "undefined") shareVia("sms", state.selectedVerseText);
   }, "#475569");
-  addBtn(vRow, "X", hideBar);
+  addBtn(vRow, "X", function() { hideBar(true); });
 
   var jRow = document.createElement("div");
   jRow.className = "afb-row";
@@ -3134,7 +3137,7 @@ body.opt-hide-en .verse-en { display: none !important; }
     hideBar();
   });
   addBtn(wRow, "Dicionario", abrirDict, "#4F46E5");
-  addBtn(wRow, "X", hideBar);
+  addBtn(wRow, "X", function() { hideBar(true); });
 
   bar.appendChild(vRow);
   bar.appendChild(wRow);
@@ -3159,7 +3162,7 @@ body.opt-hide-en .verse-en { display: none !important; }
       if (item) item.classList.add("selected");
       vRow.style.display = "flex";
       wRow.style.display = "none";
-      bar.style.display = "flex";
+      if (!bar.parentNode) document.body.appendChild(bar); lastOpenAt = Date.now(); bar.style.setProperty("display", "flex", "important");
       return;
     }
 
@@ -3183,7 +3186,7 @@ body.opt-hide-en .verse-en { display: none !important; }
       wLabel.textContent = clean;
       vRow.style.display = "none";
       wRow.style.display = "flex";
-      bar.style.display = "flex";
+      if (!bar.parentNode) document.body.appendChild(bar); lastOpenAt = Date.now(); bar.style.setProperty("display", "flex", "important");
       return;
     }
 
